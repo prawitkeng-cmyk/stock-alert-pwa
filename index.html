@@ -1039,8 +1039,8 @@
       <div class="surface-subtle border rounded-xl p-4 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-sm font-semibold">☁️ สร้างและคัดลอกโค้ดสำหรับ Google Apps Script (v2.0)</p>
-            <p class="text-[11px] text-muted">รองรับดึง NAV กองทุนไทย, กองทุนนอก/ETF, FX และแจ้งเตือน LINE OA อัตโนมัติแม้ปิดคอมพิวเตอร์</p>
+            <p class="text-sm font-semibold">☁️ สร้างและคัดลอกโค้ดสำหรับ Google Apps Script (v2.2)</p>
+            <p class="text-[11px] text-muted">จัดโครงสร้าง Google Sheet 8 กลุ่ม + ซิงก์ราคาต้นทุน/กำไร-ขาดทุน 2 ทาง + ดึงราคาสด + แจ้งเตือน LINE OA</p>
           </div>
           <span id="cloudUpgradeStatus" class="text-[11px] px-2.5 py-0.5 rounded-full font-medium"></span>
         </div>
@@ -1072,7 +1072,7 @@
         <!-- Live Code Preview Box -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-[11px] text-muted">
-            <span>โค้ด Google Apps Script v2.1 (Trigger แจ้งเตือน LINE ทุก 1 นาที):</span>
+            <span>โค้ด Google Apps Script v2.2 (ซิงก์กลุ่ม 8 ประเภท + ต้นทุน 2 ทาง + LINE 1 นาที):</span>
             <span id="gasCodeLineCount" class="font-mono-num"></span>
           </div>
           <textarea id="gasCodePreview" readonly rows="8" onclick="this.select()"
@@ -1083,7 +1083,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="copyAppsScriptCode()" id="btnCopyGasCode"
             class="accent-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-            📋 คัดลอกโค้ด v2.1 ไปวางใน Apps Script
+            📋 คัดลอกโค้ด v2.2 ไปวางใน Apps Script
           </button>
           <button onclick="downloadGeneratedAppsScript()"
             class="surface border px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">
@@ -1100,10 +1100,10 @@
         </div>
 
         <ol class="text-xs text-muted list-decimal pl-5 space-y-1 pt-1 border-t" style="border-color: var(--border-color);">
-          <li>กรอก <b>LINE Channel Access Token</b> ด้านบน (ส่วน LINE User ID ปล่อยว่างได้เพื่อให้ส่งแบบ Broadcast) แล้วกด <b>📋 คัดลอกโค้ด v2.1</b></li>
-          <li>เปิด Google Sheet &rarr; เมนู <b>ส่วนขยาย (Extensions)</b> &rarr; <b>Apps Script</b> &rarr; ลบโค้ดเดิมแล้วกดวาง (<code>Ctrl+V</code>) &rarr; บันทึก (<code>Ctrl+S</code>)</li>
-          <li>เลือกฟังก์ชัน <code class="font-mono-num font-semibold">setupRecommendedTriggers</code> ด้านบนแล้วกด <b>Run</b> 1 ครั้ง เพื่อตั้งเช็กแจ้งเตือน LINE <b>ทุก 1 นาที</b> และซิงก์ NAV กองทุนทุก 1 ชั่วโมง</li>
-          <li>กด <b>Deploy &rarr; Manage deployments &rarr; Edit (รูปดินสอ) &rarr; New version &rarr; Deploy</b> แล้วกลับมากด <b>🔔 ทดสอบส่ง LINE</b></li>
+          <li>กรอก <b>LINE Channel Access Token</b> ด้านบน (หรือคัดลอก Token เดิมจาก Apps Script เก็บไว้ก่อน) แล้วกด <b>📋 คัดลอกโค้ด v2.2</b></li>
+          <li>เปิด Google Sheet &rarr; <b>ส่วนขยาย (Extensions)</b> &rarr; <b>Apps Script</b> &rarr; วางโค้ดแทนที่ของเดิม (<code>Ctrl+V</code>) &rarr; บันทึก (<code>Ctrl+S</code>)</li>
+          <li>เลือกฟังก์ชัน <code class="font-mono-num font-semibold text-amber-500">upgradeSheetToV22</code> ด้านบนแล้วกด <b>Run</b> 1 ครั้ง &rarr; ระบบจะจัด Dropdown 8 กลุ่ม เพิ่มคอลัมน์ <b>ต้นทุน/จำนวนหน่วย/กำไร-ขาดทุน</b> และลบแถวว่างในชีตให้อัตโนมัติ</li>
+          <li>เลือก <code class="font-mono-num font-semibold">setupRecommendedTriggers</code> แล้วกด <b>Run</b> (หากยังไม่เคยตั้ง) จากนั้นกด <b>Deploy &rarr; Manage deployments &rarr; Edit (ดินสอ) &rarr; New version &rarr; Deploy</b></li>
         </ol>
       </div>
 
@@ -1462,6 +1462,7 @@
     let activeLocalBase = '';
     let cloudSupportsFunds = false;
     let cloudSupportsInstantLine = false;
+    let cloudSupportsCostSync = false;
     let cloudLineConfigured = null; // null | true | false
     let lastLineAlertAttemptAt = 0;
     let lineAlertSending = false;
@@ -1772,25 +1773,55 @@
     // =========================================================================
     // ASSET CLASSIFICATION & CURRENCY INFERENCE
     // =========================================================================
+    function assetClassToSheetType(cls) {
+      if (cloudSupportsCostSync) {
+        const thaiMap = {
+          INTL_STOCK: 'หุ้นนอก',
+          TH_STOCK: 'หุ้นไทย',
+          INTL_GOLD: 'ทองคำนอก',
+          TH_GOLD: 'ทองคำไทย',
+          CRYPTO: 'คริปโต',
+          TH_FUND: 'กองทุนไทย',
+          INTL_FUND: 'กองทุนนอก/ETF',
+          FX: 'สกุลเงิน'
+        };
+        return thaiMap[cls] || 'หุ้นนอก';
+      }
+      if (cls === 'TH_FUND') return cloudSupportsFunds ? 'TH_FUND' : 'FUND';
+      if (cls === 'INTL_FUND') return cloudSupportsFunds ? 'INTL_FUND' : 'FUND';
+      if (cls === 'FX') return 'สกุลเงิน';
+      return cls || 'INTL_STOCK';
+    }
+
+    function parseExplicitSheetType(rawType, sym) {
+      const t = String(rawType || '').trim().toUpperCase();
+      if (t === 'INTL_STOCK' || t === 'หุ้นนอก' || t === 'หุ้นต่างประเทศ') return 'INTL_STOCK';
+      if (t === 'TH_STOCK' || t === 'หุ้นไทย') return 'TH_STOCK';
+      if (t === 'INTL_GOLD' || t === 'ทองคำนอก' || t === 'ทองโลก') return 'INTL_GOLD';
+      if (t === 'TH_GOLD' || t === 'ทองคำไทย' || t === 'ทองไทย') return 'TH_GOLD';
+      if (t === 'CRYPTO' || t === 'คริปโต' || t === 'CRYPTOCURRENCY') return 'CRYPTO';
+      const hasExplicitExchangePrefix = /^(NASDAQ|NYSE|NYSEARCA|AMEX|HKG|TYO|LON|AMS|ETR|SGX|BKK|SET|CURRENCY|CRYPTO|BINANCE):/i.test(String(sym || '').trim());
+      if ((t === 'TH_FUND' || t === 'กองทุนไทย') && !hasExplicitExchangePrefix) return 'TH_FUND';
+      if (t === 'INTL_FUND' || t === 'ETF' || t === 'กองทุนนอก/ETF' || t === 'กองทุนนอก' || t === 'กองทุนต่างประเทศ') return 'INTL_FUND';
+      if (t === 'สกุลเงิน' || t === 'CURRENCY' || t === 'FX') return 'FX';
+      return '';
+    }
+
     function classifyAsset(item) {
       const sym = String(item.Symbol || '').trim();
       const name = String(item.Name || '').trim();
       const rawType = String(item.Type || '').trim().toUpperCase();
       const savedMeta = assetMetaMap[sym] || assetMetaMap[sym.toUpperCase()] || {};
+      const explicitFromSheet = parseExplicitSheetType(rawType, sym);
+
+      // When Sheet v2.2 sync is active, trust explicit Sheet Type so edits in Google Sheets reflect immediately
+      if (cloudSupportsCostSync && explicitFromSheet) return explicitFromSheet;
 
       // Respect user-selected assetClass if it is one of the 8 specific classes (auto-migrate legacy 'STOCK')
       if (savedMeta.assetClass && ASSET_CLASSES[savedMeta.assetClass]) return savedMeta.assetClass;
 
       // Direct type matching
-      if (rawType === 'INTL_STOCK' || rawType === 'หุ้นนอก' || rawType === 'หุ้นต่างประเทศ') return 'INTL_STOCK';
-      if (rawType === 'TH_STOCK' || rawType === 'หุ้นไทย') return 'TH_STOCK';
-      if (rawType === 'INTL_GOLD' || rawType === 'ทองคำนอก' || rawType === 'ทองโลก') return 'INTL_GOLD';
-      if (rawType === 'TH_GOLD' || rawType === 'ทองคำไทย' || rawType === 'ทองไทย') return 'TH_GOLD';
-      if (rawType === 'CRYPTO' || rawType === 'คริปโต' || rawType === 'CRYPTOCURRENCY') return 'CRYPTO';
-      const hasExplicitExchangePrefix = /^(NASDAQ|NYSE|NYSEARCA|AMEX|HKG|TYO|LON|AMS|ETR|SGX|BKK|SET|CURRENCY|CRYPTO|BINANCE):/i.test(sym);
-      if ((rawType === 'TH_FUND' || rawType === 'กองทุนไทย') && !hasExplicitExchangePrefix) return 'TH_FUND';
-      if (rawType === 'INTL_FUND' || rawType === 'ETF' || rawType === 'กองทุนต่างประเทศ') return 'INTL_FUND';
-      if (rawType === 'สกุลเงิน' || rawType === 'CURRENCY' || rawType === 'FX') return 'FX';
+      if (explicitFromSheet) return explicitFromSheet;
 
       // Thai Gold detection (before FX/TH_STOCK because BKK:GOLD99 starts with BKK:)
       if (/GOLD99|GOLD96|GOLDTH|THGOLD|GOLD-HSH|GOLD_TH/i.test(sym) ||
@@ -1882,6 +1913,13 @@
 
     function getItemHolding(item) {
       if (!item) return null;
+      const hasSheetCols = Object.prototype.hasOwnProperty.call(item, 'AvgCost') || Object.prototype.hasOwnProperty.call(item, 'Units');
+      if (cloudSupportsCostSync || hasSheetCols) {
+        const sCost = parseNumericPrice(item.AvgCost);
+        const sUnits = parseNumericPrice(item.Units);
+        if (sCost > 0 || sUnits > 0) return { avgCost: sCost, units: sUnits };
+        if (cloudSupportsCostSync) return null;
+      }
       return holdingsMap[item.ID] || holdingsMap[item.Symbol] || null;
     }
 
@@ -2022,6 +2060,7 @@
             if (json.capabilities.includes('instant_line_alert')) {
               cloudSupportsInstantLine = true;
             }
+            cloudSupportsCostSync = json.capabilities.includes('sheet_cost_sync');
             if (typeof json.lineConfigured === 'boolean') {
               cloudLineConfigured = json.lineConfigured;
             }
@@ -3624,10 +3663,7 @@
       const avgCost = Number(document.getElementById('addAvgCost').value || 0);
 
       // Save specific asset class directly into Google Sheet column C (Type)
-      let sheetType = mode;
-      if (mode === 'TH_FUND') sheetType = cloudSupportsFunds ? 'TH_FUND' : 'FUND';
-      else if (mode === 'INTL_FUND') sheetType = cloudSupportsFunds ? 'INTL_FUND' : 'FUND';
-      else if (mode === 'FX') sheetType = 'สกุลเงิน';
+      const sheetType = assetClassToSheetType(mode);
 
       // Save rich local metadata
       let parsedMeta = {};
@@ -3635,7 +3671,17 @@
       assetMetaMap[symbol] = { ...parsedMeta, assetClass: mode, currency };
       saveJsonStorage(META_STORAGE_KEY, assetMetaMap);
 
-      const payload = { action: 'add', type: sheetType, symbol, name, manualPrice, buyTarget, sellTarget };
+      const payload = {
+        action: 'add',
+        type: sheetType,
+        symbol,
+        name,
+        manualPrice,
+        buyTarget,
+        sellTarget,
+        avgCost: avgCost > 0 ? avgCost : '',
+        units: units > 0 ? units : ''
+      };
 
       try {
         const res = await fetch(getApiUrl(), { method: 'POST', body: JSON.stringify(payload) });
@@ -3645,9 +3691,9 @@
             holdingsMap[json.id || symbol] = { units: units > 0 ? units : 0, avgCost: avgCost > 0 ? avgCost : 0 };
             saveJsonStorage(HOLDINGS_STORAGE_KEY, holdingsMap);
           }
-          // Ensure manual price is saved in Sheet for Thai Gold / Global Gold / Crypto when Apps Script writes GOOGLEFINANCE formula
+          // Ensure manual price is saved in Sheet for Thai Gold / Global Gold / Crypto when legacy v2.1 Apps Script writes GOOGLEFINANCE formula
           const numPrice = parseNumericPrice(manualPrice);
-          const needsForcePrice = numPrice > 0 && json.id && (
+          const needsForcePrice = !cloudSupportsCostSync && numPrice > 0 && json.id && (
             mode === 'TH_GOLD' ||
             (mode === 'INTL_GOLD' && !/^(NYSEARCA|NASDAQ|NYSE):/i.test(symbol)) ||
             (mode === 'CRYPTO' && !/^CURRENCY:/i.test(symbol))
@@ -3829,14 +3875,17 @@
       saveJsonStorage(HOLDINGS_STORAGE_KEY, holdingsMap);
 
       const forcePrice = parseNumericPrice(manualPriceVal) > 0 && isManualPriceAssetClass(assetClass, sym, rawType);
+      const sheetType = assetClassToSheetType(assetClass);
       const payload = {
         action: 'update',
         id,
-        type: assetClass,
+        type: sheetType,
         manualPrice: manualPriceVal,
         forcePrice,
         buyTarget: document.getElementById('editBuyTarget').value,
-        sellTarget: document.getElementById('editSellTarget').value
+        sellTarget: document.getElementById('editSellTarget').value,
+        avgCost: avgCost > 0 ? avgCost : '',
+        units: units > 0 ? units : ''
       };
 
       try {
@@ -3844,9 +3893,11 @@
           const t = allItems.find(x => x.ID === id);
           if (t) {
             if (payload.manualPrice) t.CurrentPrice = Number(payload.manualPrice);
-            t.Type = assetClass;
+            t.Type = sheetType;
             t.BuyTarget = Number(payload.buyTarget);
             t.SellTarget = Number(payload.sellTarget);
+            t.AvgCost = avgCost > 0 ? avgCost : '';
+            t.Units = units > 0 ? units : '';
             t.Status = 'ACTIVE';
           }
           closeEditModal();
@@ -4272,10 +4323,18 @@
       return [
         '/**',
         ' * ============================================================================',
-        ' * Portfolio Pro & Multi-Asset Alert Backend (Google Apps Script v2.1)',
+        ' * Portfolio Pro & Multi-Asset Alert Backend (Google Apps Script v2.2)',
         ' * ============================================================================',
-        ' * รองรับ: กองทุนรวมไทย (Finnomena/ก.ล.ต.), กองทุนนอก & ETF (Yahoo Finance),',
-        ' * หุ้นไทย/นอก, ทองคำ, FX และแจ้งเตือน LINE OA ภายใน 1 นาที (Trigger ทุก 1 นาที + สั่งส่งทันทีจากเว็บ)',
+        ' * 1. รองรับ 8 กลุ่มสินทรัพย์ตรงกับหน้าเว็บ: หุ้นนอก, หุ้นไทย, ทองคำนอก, ทองคำไทย,',
+        ' *    คริปโต, กองทุนไทย, กองทุนนอก/ETF, สกุลเงิน (Dropdown + สีอัตโนมัติในชีต)',
+        ' * 2. ซิงก์ราคาต้นทุน (AvgCost) และจำนวนหน่วย (Units) แบบ 2 ทางระหว่าง Google Sheet <-> เว็บแอป',
+        ' *    พร้อมสูตรคำนวณกำไร/ขาดทุนอัตโนมัติ (คอลัมน์ L, M, N) ใน Google Sheet',
+        ' * 3. แจ้งเตือน LINE OA ภายใน 1 นาที + ดึงราคาสด Finnomena / Yahoo Finance / Frankfurter FX',
+        ' *',
+        ' * วิธีอัปเกรดชีตให้เหมือนหน้าเว็บ (ทำครั้งเดียว):',
+        ' * 1) วางโค้ดนี้ใน Apps Script (ใส่ LINE_CHANNEL_ACCESS_TOKEN เดิมของคุณด้านล่าง) แล้วกด Ctrl+S',
+        ' * 2) เลือกฟังก์ชัน upgradeSheetToV22 ด้านบนแล้วกด "Run" 1 ครั้ง',
+        ' * 3) กด Deploy -> Manage deployments -> Edit (ดินสอ) -> Version: New version -> Deploy',
         ' * ============================================================================',
         ' */',
         '',
@@ -4283,6 +4342,147 @@
         "const LINE_CHANNEL_ACCESS_TOKEN = '" + lineToken + "';",
         "const LINE_USER_ID = '" + lineUserId + "';",
         "const SEC_API_KEY = '" + secKey + "';",
+        '',
+        "const ASSET_TYPE_LIST = ['หุ้นนอก', 'หุ้นไทย', 'ทองคำนอก', 'ทองคำไทย', 'คริปโต', 'กองทุนไทย', 'กองทุนนอก/ETF', 'สกุลเงิน'];",
+        "const V22_HEADERS = ['ID', 'Symbol', 'Type', 'Name', 'CurrentPrice', 'BuyTarget', 'SellTarget', 'Status', 'LastAlert', 'AvgCost', 'Units', 'PnL', 'PnLPct', 'PnLStatus'];",
+        '',
+        '/**',
+        ' * รันฟังก์ชันนี้ 1 ครั้งเพื่อจัดโครงสร้าง Google Sheet ให้ตรงกับหน้าเว็บแอป:',
+        ' * - ลบแถวว่างค้าง (เช่น แถวที่ไม่มี ID/Symbol)',
+        ' * - อัปเดต Dropdown คอลัมน์ Type เป็น 8 กลุ่ม + จัดกลุ่มแถวเดิมให้อัตโนมัติ',
+        ' * - เพิ่มคอลัมน์ AvgCost, Units, PnL, PnLPct, PnLStatus พร้อมสูตรคำนวณกำไร/ขาดทุน + สีเขียว/แดง',
+        ' */',
+        'function upgradeSheetToV22() {',
+        '  const sheet = getWatchlistSheet_();',
+        '  ensureV22Headers_(sheet);',
+        '',
+        '  // 1. ลบแถวว่างที่ไม่มีทั้ง ID และ Symbol (วนจากล่างขึ้นบน)',
+        '  const initLastRow = sheet.getLastRow();',
+        '  for (let r = initLastRow; r >= 2; r--) {',
+        '    const idVal = String(sheet.getRange(r, 1).getValue() || \'\').trim();',
+        '    const symVal = String(sheet.getRange(r, 2).getValue() || \'\').trim();',
+        '    if (!idVal && !symVal) {',
+        '      sheet.deleteRow(r);',
+        '    }',
+        '  }',
+        '',
+        '  // 2. ตั้ง Dropdown คอลัมน์ C (Type) 8 กลุ่ม และคอลัมน์ H (Status)',
+        '  const typeRule = SpreadsheetApp.newDataValidation().requireValueInList(ASSET_TYPE_LIST, true).setAllowInvalid(true).build();',
+        '  sheet.getRange(\'C2:C200\').setDataValidation(typeRule);',
+        '  const statusRule = SpreadsheetApp.newDataValidation().requireValueInList([\'ACTIVE\', \'TRIGGERED\'], true).setAllowInvalid(true).build();',
+        '  sheet.getRange(\'H2:H200\').setDataValidation(statusRule);',
+        '',
+        '  // 3. จัดกลุ่มแถวเดิมทั้งหมด + ปรับรูปแบบ Symbol + ใส่สูตรกำไร/ขาดทุนในคอลัมน์ L-N',
+        '  const lastRow = sheet.getLastRow();',
+        '  let migrated = 0;',
+        '  for (let r = 2; r <= lastRow; r++) {',
+        '    const id = String(sheet.getRange(r, 1).getValue() || \'\').trim();',
+        '    let symbol = String(sheet.getRange(r, 2).getValue() || \'\').trim();',
+        '    if (!id && !symbol) continue;',
+        '    const rawType = String(sheet.getRange(r, 3).getValue() || \'\').trim();',
+        '    const name = String(sheet.getRange(r, 4).getValue() || symbol).trim();',
+        '',
+        '    // ปรับ prefix เช่น nasdaq:meta -> NASDAQ:META',
+        '    if (/^(nasdaq|nyse|nysearca|bkk|set|currency):/i.test(symbol)) {',
+        '      const parts = symbol.split(\':\');',
+        '      const normSym = parts[0].toUpperCase() + \':\' + parts.slice(1).join(\':\').trim().toUpperCase();',
+        '      if (normSym !== symbol) {',
+        '        symbol = normSym;',
+        '        sheet.getRange(r, 2).setValue(symbol);',
+        '      }',
+        '    }',
+        '',
+        '    const thaiType = normalizeSheetType_(rawType, symbol, name);',
+        '    sheet.getRange(r, 3).setValue(thaiType);',
+        '',
+        '    // ถ้าช่องราคาเป็น 0 (เช่น GOOGLEFINANCE ดึงหุ้นไทยไม่ได้) ลองดึงราคาสดจาก Yahoo/Finnomena',
+        '    const curPrice = Number(sheet.getRange(r, 5).getValue() || 0);',
+        '    if (curPrice <= 0 && thaiType !== \'ทองคำไทย\') {',
+        '      try {',
+        '        const liveP = fetchAutoPriceForAsset_(symbol, thaiType);',
+        '        if (liveP > 0) sheet.getRange(r, 5).setValue(liveP);',
+        '      } catch (e) {}',
+        '    }',
+        '',
+        '    applyRowPnLFormulas_(sheet, r, thaiType);',
+        '    migrated++;',
+        '  }',
+        '',
+        '  // 4. ตั้งสี Conditional Formatting ให้คอลัมน์ Type (C) และ กำไร/ขาดทุน (L-N)',
+        '  applyV22ConditionalFormatting_(sheet);',
+        '  sheet.setFrozenRows(1);',
+        '  Logger.log(\'อัปเกรด Google Sheet เป็น v2.2 สำเร็จ! จัดระเบียบทั้งหมด \' + migrated + \' รายการ\');',
+        '  return { status: \'success\', migrated: migrated };',
+        '}',
+        '',
+        'function ensureV22Headers_(sheet) {',
+        '  const hdrRange = sheet.getRange(1, 1, 1, V22_HEADERS.length);',
+        '  hdrRange.setValues([V22_HEADERS]);',
+        '  hdrRange.setBackground(\'#435085\').setFontColor(\'#ffffff\').setFontWeight(\'bold\').setHorizontalAlignment(\'center\');',
+        '}',
+        '',
+        'function applyRowPnLFormulas_(sheet, rowIndex, thaiType) {',
+        '  const isThaiFund = (thaiType === \'กองทุนไทย\' || String(thaiType || \'\').toUpperCase() === \'TH_FUND\');',
+        '  const isFx = (thaiType === \'สกุลเงิน\' || String(thaiType || \'\').toUpperCase() === \'FX\');',
+        '  const priceFmt = isThaiFund ? \'#,##0.0000\' : (isFx ? \'#,##0.000\' : \'#,##0.00\');',
+        '  sheet.getRange(rowIndex, 5, 1, 3).setNumberFormat(priceFmt);',
+        '  sheet.getRange(rowIndex, 10).setNumberFormat(priceFmt);',
+        '  sheet.getRange(rowIndex, 11).setNumberFormat(\'#,##0.####\');',
+        '  sheet.getRange(rowIndex, 12).setFormula(\'=IF(OR(E\' + rowIndex + \'<=0,J\' + rowIndex + \'<=0),"",IF(K\' + rowIndex + \'>0,(E\' + rowIndex + \'-J\' + rowIndex + \')*K\' + rowIndex + \',E\' + rowIndex + \'-J\' + rowIndex + \'))\').setNumberFormat(\'+#,##0.00;-#,##0.00;0.00\');',
+        '  sheet.getRange(rowIndex, 13).setFormula(\'=IF(OR(E\' + rowIndex + \'<=0,J\' + rowIndex + \'<=0),"",(E\' + rowIndex + \'-J\' + rowIndex + \')/J\' + rowIndex + \')\').setNumberFormat(\'+0.00%;-0.00%;0.00%\');',
+        '  sheet.getRange(rowIndex, 14).setFormula(\'=IF(OR(E\' + rowIndex + \'<=0,J\' + rowIndex + \'<=0),"",IF(E\' + rowIndex + \'>=J\' + rowIndex + \',"🟢 กำไร","🔴 ขาดทุน"))\').setHorizontalAlignment(\'center\');',
+        '}',
+        '',
+        'function applyV22ConditionalFormatting_(sheet) {',
+        '  const typeRange = sheet.getRange(\'C2:C200\');',
+        '  const pnlNumRange = sheet.getRange(\'L2:M200\');',
+        '  const pnlStatusRange = sheet.getRange(\'N2:N200\');',
+        '  const typeColors = [',
+        '    [\'หุ้นนอก\', \'#dbeafe\', \'#1d4ed8\'],',
+        '    [\'หุ้นไทย\', \'#d1fae5\', \'#047857\'],',
+        '    [\'ทองคำนอก\', \'#fef9c3\', \'#a16207\'],',
+        '    [\'ทองคำไทย\', \'#fef3c7\', \'#b45309\'],',
+        '    [\'คริปโต\', \'#ffedd5\', \'#c2410c\'],',
+        '    [\'กองทุนไทย\', \'#ede9fe\', \'#6d28d9\'],',
+        '    [\'กองทุนนอก/ETF\', \'#e0f2fe\', \'#0369a1\'],',
+        '    [\'สกุลเงิน\', \'#ccfbf1\', \'#0f766e\']',
+        '  ];',
+        '  const rules = [];',
+        '  typeColors.forEach(c => {',
+        '    rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(c[0]).setBackground(c[1]).setFontColor(c[2]).setBold(true).setRanges([typeRange]).build());',
+        '  });',
+        '  rules.push(SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(0).setFontColor(\'#059669\').setBold(true).setRanges([pnlNumRange]).build());',
+        '  rules.push(SpreadsheetApp.newConditionalFormatRule().whenNumberLessThan(0).setFontColor(\'#e11d48\').setBold(true).setRanges([pnlNumRange]).build());',
+        '  rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextContains(\'กำไร\').setBackground(\'#d1fae5\').setFontColor(\'#047857\').setBold(true).setRanges([pnlStatusRange]).build());',
+        '  rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextContains(\'ขาดทุน\').setBackground(\'#ffe4e6\').setFontColor(\'#be123c\').setBold(true).setRanges([pnlStatusRange]).build());',
+        '  sheet.setConditionalFormatRules(rules);',
+        '}',
+        '',
+        'function normalizeSheetType_(rawType, symbol, name) {',
+        '  const t = String(rawType || \'\').trim();',
+        '  const tU = t.toUpperCase();',
+        '  const sym = String(symbol || \'\').trim();',
+        '  const nm = String(name || \'\').trim();',
+        '  const hasExPrefix = /^(NASDAQ|NYSE|NYSEARCA|AMEX|HKG|TYO|LON|AMS|ETR|SGX|BKK|SET|CURRENCY|CRYPTO|BINANCE):/i.test(sym);',
+        '',
+        '  if (tU === \'INTL_STOCK\' || t === \'หุ้นนอก\' || t === \'หุ้นต่างประเทศ\') return \'หุ้นนอก\';',
+        '  if (tU === \'TH_STOCK\' || t === \'หุ้นไทย\') return \'หุ้นไทย\';',
+        '  if (tU === \'INTL_GOLD\' || t === \'ทองคำนอก\' || t === \'ทองโลก\') return \'ทองคำนอก\';',
+        '  if (tU === \'TH_GOLD\' || t === \'ทองคำไทย\' || t === \'ทองไทย\') return \'ทองคำไทย\';',
+        '  if (tU === \'CRYPTO\' || t === \'คริปโต\' || tU === \'CRYPTOCURRENCY\') return \'คริปโต\';',
+        '  if ((tU === \'TH_FUND\' || t === \'กองทุนไทย\') && !hasExPrefix) return \'กองทุนไทย\';',
+        '  if (tU === \'INTL_FUND\' || tU === \'ETF\' || t === \'กองทุนนอก/ETF\' || t === \'กองทุนนอก\' || t === \'กองทุนต่างประเทศ\') return \'กองทุนนอก/ETF\';',
+        '  if (tU === \'FX\' || tU === \'CURRENCY\' || t === \'สกุลเงิน\') return \'สกุลเงิน\';',
+        '',
+        '  if (/GOLD99|GOLD96|GOLDTH|THGOLD|GOLD-HSH/i.test(sym) || /ทองคำไทย|ทองไทย|ทองแท่ง|แม่ทองสุข|ฮั่วเซ่งเฮง/i.test(nm)) return \'ทองคำไทย\';',
+        '  const bareSym = sym.indexOf(\':\') !== -1 ? sym.split(\':\')[1] : sym;',
+        '  if (/-(USD|USDT|THB|EUR|BTC)$/i.test(sym) || /^(CRYPTO|BINANCE|BITKUB):/i.test(sym) || /^(BTC|ETH|SOL|XRP|BNB|DOGE|ADA|SUI)$/i.test(bareSym)) return \'คริปโต\';',
+        '  if (/^CURRENCY:/i.test(sym) || (/=X$/i.test(sym) && !/^XAU/i.test(sym))) return \'สกุลเงิน\';',
+        '  if (/^(GC=F|SI=F|XAUUSD|XAU|GLD|IAU|SGOL)$/i.test(bareSym) || /ทองคำนอก|ทองคำโลก|ทองโลก/i.test(nm)) return \'ทองคำนอก\';',
+        '  if (tU === \'FUND\') return isLikelyIntlSymbol_(sym) ? \'กองทุนนอก/ETF\' : \'กองทุนไทย\';',
+        '  if (/^(BKK|SET):/i.test(sym) || /\\.BK$/i.test(sym)) return \'หุ้นไทย\';',
+        '  return \'หุ้นนอก\';',
+        '}',
         '',
         'function setupRecommendedTriggers() {',
         '  const triggers = ScriptApp.getProjectTriggers();',
@@ -4294,14 +4494,7 @@
         '',
         'function testLineNotification() {',
         "  const nowStr = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm:ss');",
-        "  return pushLineMessage_('✅ ทดสอบการแจ้งเตือน LINE OA สำเร็จ!\\nPortfolio Pro Desk พร้อมแจ้งเตือนราคาถึงเป้าภายใน 1 นาที\\nเวลาทดสอบ: ' + nowStr + ' น.');",
-        '}',
-        '',
-        'function testFundIntegration() {',
-        "  const th = getThaiFundQuote_('K-US500X-A(A)', '1M', false);",
-        "  const intl = getIntlQuote_('VWRA.L', '1M');",
-        "  Logger.log('TH Fund K-US500X-A(A): ' + JSON.stringify({ status: th.status, price: th.price, date: th.navDate }));",
-        "  Logger.log('INTL ETF VWRA.L: ' + JSON.stringify({ status: intl.status, price: intl.price, currency: intl.currency }));",
+        "  return pushLineMessage_('✅ ทดสอบการแจ้งเตือน LINE OA สำเร็จ!\\nPortfolio Pro Desk v2.2 พร้อมแจ้งเตือนราคาถึงเป้าภายใน 1 นาที\\nเวลาทดสอบ: ' + nowStr + ' น.');",
         '}',
         '',
         'function doGet(e) {',
@@ -4317,13 +4510,14 @@
         "    if (action === 'sync_funds') return jsonOutput({ status: 'success', summary: syncAllFundPrices() });",
         "    if (action === 'check_alerts') return jsonOutput(checkAlertsAndNotifyLine());",
         "    if (action === 'test_line') return jsonOutput(testLineNotification());",
+        "    if (action === 'upgrade_sheet') return jsonOutput(upgradeSheetToV22());",
         '',
         '    const sheet = getWatchlistSheet_();',
         '    const rows = sheet.getDataRange().getValues();',
         "    const lineConfigured = Boolean(String(LINE_CHANNEL_ACCESS_TOKEN || '').trim());",
-        "    const caps = ['th_fund', 'intl_fund', 'fx_rates', 'sync_funds', 'instant_line_alert'];",
+        "    const caps = ['th_fund', 'intl_fund', 'fx_rates', 'sync_funds', 'instant_line_alert', 'sheet_cost_sync'];",
         '    if (rows.length <= 1) {',
-        "      return jsonOutput({ status: 'success', version: '2.1', lineConfigured: lineConfigured, capabilities: caps, data: [] });",
+        "      return jsonOutput({ status: 'success', version: '2.2', lineConfigured: lineConfigured, capabilities: caps, data: [] });",
         '    }',
         '    const headers = rows[0].map(h => String(h).trim());',
         '    const data = [];',
@@ -4332,10 +4526,12 @@
         "      const sym = String(rows[i][1] || '').trim();",
         '      if (!id && !sym) continue;',
         '      const obj = {};',
-        '      headers.forEach((h, idx) => { obj[h] = rows[i][idx]; });',
+        '      headers.forEach((h, idx) => { if (h) obj[h] = rows[i][idx]; });',
+        "      if (obj.AvgCost === undefined) obj.AvgCost = rows[i][9] !== undefined ? rows[i][9] : '';",
+        "      if (obj.Units === undefined) obj.Units = rows[i][10] !== undefined ? rows[i][10] : '';",
         '      data.push(obj);',
         '    }',
-        "    return jsonOutput({ status: 'success', version: '2.1', lineConfigured: lineConfigured, capabilities: caps, data: data });",
+        "    return jsonOutput({ status: 'success', version: '2.2', lineConfigured: lineConfigured, capabilities: caps, data: data });",
         '  } catch (err) {',
         "    return jsonOutput({ status: 'error', message: String(err.message || err) });",
         '  }',
@@ -4348,21 +4544,23 @@
         '    const sheet = getWatchlistSheet_();',
         '',
         "    if (action === 'add') {",
+        '      ensureV22Headers_(sheet);',
         "      const id = 'WL-' + Math.floor(1000 + Math.random() * 9000);",
-        "      const rawType = String(body.type || 'STOCK').trim();",
         "      const symbol = String(body.symbol || '').trim();",
         '      const name = String(body.name || symbol).trim();',
+        '      const thaiType = normalizeSheetType_(body.type, symbol, name);',
         '      const buyTarget = Number(body.buyTarget || 0);',
         '      const sellTarget = Number(body.sellTarget || 0);',
         '      const manualPrice = Number(body.manualPrice || 0);',
+        "      const avgCost = (body.avgCost !== undefined && body.avgCost !== '' && Number(body.avgCost) > 0) ? Number(body.avgCost) : '';",
+        "      const units = (body.units !== undefined && body.units !== '' && Number(body.units) > 0) ? Number(body.units) : '';",
         '      let priceCellValue = manualPrice;',
-        '      const typeUpper = rawType.toUpperCase();',
         '',
-        "      if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF', 'TH_GOLD', 'INTL_GOLD', 'CRYPTO'].indexOf(typeUpper) !== -1) {",
+        "      if (['กองทุนไทย', 'กองทุนนอก/ETF', 'ทองคำไทย', 'ทองคำนอก', 'คริปโต'].indexOf(thaiType) !== -1) {",
         '        if (manualPrice > 0) {',
         '          priceCellValue = manualPrice;',
-        "        } else if (typeUpper !== 'TH_GOLD') {",
-        '          const fetched = fetchAutoPriceForFund_(symbol, typeUpper);',
+        "        } else if (thaiType !== 'ทองคำไทย') {",
+        '          const fetched = fetchAutoPriceForAsset_(symbol, thaiType);',
         '          priceCellValue = fetched > 0 ? fetched : 0;',
         '        } else {',
         '          priceCellValue = 0;',
@@ -4374,25 +4572,41 @@
         '          priceCellValue = \'=IFERROR(GOOGLEFINANCE("\' + symbol.replace(/"/g, \'\') + \'"), 0)\';',
         '        }',
         '      }',
-        "      sheet.appendRow([id, symbol, rawType, name, priceCellValue, buyTarget, sellTarget, 'ACTIVE', '']);",
-        "      return jsonOutput({ status: 'success', id: id, price: priceCellValue });",
+        "      sheet.appendRow([id, symbol, thaiType, name, priceCellValue, buyTarget, sellTarget, 'ACTIVE', '', avgCost, units]);",
+        '      const newRow = sheet.getLastRow();',
+        '      applyRowPnLFormulas_(sheet, newRow, thaiType);',
+        "      return jsonOutput({ status: 'success', id: id, type: thaiType, price: priceCellValue });",
         '    }',
         '',
         "    if (action === 'update') {",
+        '      ensureV22Headers_(sheet);',
         "      const id = String(body.id || '').trim();",
         '      const rowIndex = findRowById_(sheet, id);',
         "      if (rowIndex < 2) return jsonOutput({ status: 'error', message: 'ไม่พบ ID: ' + id });",
-        "      if (body.type !== undefined && String(body.type).trim() !== '') sheet.getRange(rowIndex, 3).setValue(String(body.type).trim());",
-        "      const currentType = String(sheet.getRange(rowIndex, 3).getValue() || '').trim().toUpperCase();",
+        "      const sym = String(sheet.getRange(rowIndex, 2).getValue() || '').trim();",
+        "      const curName = String(sheet.getRange(rowIndex, 4).getValue() || sym).trim();",
+        "      if (body.type !== undefined && String(body.type).trim() !== '') {",
+        '        sheet.getRange(rowIndex, 3).setValue(normalizeSheetType_(body.type, sym, curName));',
+        '      }',
+        "      const currentType = String(sheet.getRange(rowIndex, 3).getValue() || '').trim();",
         "      if (body.name !== undefined && String(body.name).trim() !== '') sheet.getRange(rowIndex, 4).setValue(String(body.name).trim());",
         "      if (body.manualPrice !== undefined && String(body.manualPrice).trim() !== '' && Number(body.manualPrice) > 0) {",
-        "        if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF', 'TH_GOLD', 'INTL_GOLD', 'CRYPTO'].indexOf(currentType) !== -1 || body.forcePrice === true) {",
+        "        if (['กองทุนไทย', 'กองทุนนอก/ETF', 'ทองคำไทย', 'ทองคำนอก', 'คริปโต', 'FUND', 'TH_FUND', 'INTL_FUND', 'ETF'].indexOf(currentType) !== -1 || body.forcePrice === true) {",
         '          sheet.getRange(rowIndex, 5).setValue(Number(body.manualPrice));',
         '        }',
         '      }',
         '      if (body.buyTarget !== undefined) sheet.getRange(rowIndex, 6).setValue(Number(body.buyTarget || 0));',
         '      if (body.sellTarget !== undefined) sheet.getRange(rowIndex, 7).setValue(Number(body.sellTarget || 0));',
         "      if (body.resetStatus !== false) sheet.getRange(rowIndex, 8).setValue('ACTIVE');",
+        '      if (body.avgCost !== undefined) {',
+        "        const cVal = (body.avgCost !== '' && Number(body.avgCost) > 0) ? Number(body.avgCost) : '';",
+        '        sheet.getRange(rowIndex, 10).setValue(cVal);',
+        '      }',
+        '      if (body.units !== undefined) {',
+        "        const uVal = (body.units !== '' && Number(body.units) > 0) ? Number(body.units) : '';",
+        '        sheet.getRange(rowIndex, 11).setValue(uVal);',
+        '      }',
+        '      applyRowPnLFormulas_(sheet, rowIndex, currentType);',
         "      return jsonOutput({ status: 'success', id: id });",
         '    }',
         '',
@@ -4415,6 +4629,9 @@
         "    if (action === 'test_line') {",
         '      return jsonOutput(testLineNotification());',
         '    }',
+        "    if (action === 'upgrade_sheet') {",
+        '      return jsonOutput(upgradeSheetToV22());',
+        '    }',
         "    return jsonOutput({ status: 'error', message: 'Unknown action: ' + action });",
         '  } catch (err) {',
         "    return jsonOutput({ status: 'error', message: String(err.message || err) });",
@@ -4429,11 +4646,16 @@
         '  for (let i = 1; i < rows.length; i++) {',
         "    const id = String(rows[i][0] || '').trim();",
         "    const symbol = String(rows[i][1] || '').trim();",
-        "    const type = String(rows[i][2] || '').trim().toUpperCase();",
+        "    const rawType = String(rows[i][2] || '').trim();",
+        "    const name = String(rows[i][3] || symbol).trim();",
+        '    const curPrice = Number(rows[i][4] || 0);',
         '    if (!id || !symbol) continue;',
-        "    if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF'].indexOf(type) !== -1) {",
+        '    const thaiType = normalizeSheetType_(rawType, symbol, name);',
+        "    const shouldSync = (['กองทุนไทย', 'กองทุนนอก/ETF', 'ทองคำนอก', 'คริปโต'].indexOf(thaiType) !== -1) ||",
+        "      ((thaiType === 'หุ้นไทย' || thaiType === 'หุ้นนอก') && curPrice <= 0);",
+        '    if (shouldSync) {',
         '      try {',
-        '        const price = fetchAutoPriceForFund_(symbol, type);',
+        '        const price = fetchAutoPriceForAsset_(symbol, thaiType);',
         '        if (price > 0) {',
         '          sheet.getRange(i + 1, 5).setValue(price);',
         '          updated++;',
@@ -4460,7 +4682,7 @@
         '    for (let i = 1; i < rows.length; i++) {',
         "      const id = String(rows[i][0] || '').trim();",
         "      const symbol = String(rows[i][1] || '').trim();",
-        "      const type = String(rows[i][2] || '').trim().toUpperCase();",
+        "      const rawType = String(rows[i][2] || '').trim();",
         "      const name = String(rows[i][3] || symbol).trim();",
         '      let price = Number(rows[i][4] || 0);',
         '      const buyTarget = Number(rows[i][5] || 0);',
@@ -4473,16 +4695,17 @@
         '        else if (price <= 0) { price = liveVal; }',
         '      }',
         "      if (price <= 0 || (status !== 'ACTIVE' && !forceResend)) continue;",
-        "      const decimals = (type === 'TH_FUND' || (type === 'FUND' && !isLikelyIntlSymbol_(symbol))) ? 4 : 2;",
+        '      const thaiType = normalizeSheetType_(rawType, symbol, name);',
+        "      const decimals = thaiType === 'กองทุนไทย' ? 4 : (thaiType === 'สกุลเงิน' ? 3 : 2);",
         "      let triggerMsg = '', side = '';",
         '      if (buyTarget > 0 && price <= buyTarget) {',
         "        side = 'BUY';",
         '        const diffPct = (((price - buyTarget) / buyTarget) * 100).toFixed(2);',
-        "        triggerMsg = '🟢 ถึงเป้าซื้อ (BUY TARGET)\\n📌 ' + name + '\\nรหัส: ' + symbol + '\\nราคาล่าสุด: ' + price.toFixed(decimals) + ' (เป้าซื้อ ' + buyTarget.toFixed(decimals) + ', ' + diffPct + '%)';",
+        "        triggerMsg = '🟢 ถึงเป้าซื้อ (BUY TARGET)\\n📌 ' + name + ' [' + thaiType + ']\\nรหัส: ' + symbol + '\\nราคาล่าสุด: ' + price.toFixed(decimals) + ' (เป้าซื้อ ' + buyTarget.toFixed(decimals) + ', ' + diffPct + '%)';",
         '      } else if (sellTarget > 0 && price >= sellTarget) {',
         "        side = 'SELL';",
         '        const diffPct = (((price - sellTarget) / sellTarget) * 100).toFixed(2);',
-        "        triggerMsg = '🔴 ถึงเป้าขาย (SELL TARGET)\\n📌 ' + name + '\\nรหัส: ' + symbol + '\\nราคาล่าสุด: ' + price.toFixed(decimals) + ' (เป้าขาย ' + sellTarget.toFixed(decimals) + ', +' + diffPct + '%)';",
+        "        triggerMsg = '🔴 ถึงเป้าขาย (SELL TARGET)\\n📌 ' + name + ' [' + thaiType + ']\\nรหัส: ' + symbol + '\\nราคาล่าสุด: ' + price.toFixed(decimals) + ' (เป้าขาย ' + sellTarget.toFixed(decimals) + ', +' + diffPct + '%)';",
         '      }',
         '      if (triggerMsg) {',
         '        alerts.push(triggerMsg); triggeredRows.push(i + 1);',
@@ -4509,15 +4732,17 @@
         '  return false;',
         '}',
         '',
-        'function fetchAutoPriceForFund_(symbol, typeUpper) {',
-        "  if (typeUpper === 'INTL_FUND' || typeUpper === 'ETF' || (typeUpper === 'FUND' && isLikelyIntlSymbol_(symbol))) {",
-        "    const q = getIntlQuote_(symbol, '5d');",
-        "    if (q.status === 'success' && q.price > 0) return q.price;",
+        'function fetchAutoPriceForAsset_(symbol, thaiType) {',
+        "  if (thaiType === 'กองทุนไทย') {",
+        "    const th = getThaiFundQuote_(symbol, '1M', false);",
+        "    if (th.status === 'success' && th.price > 0) return th.price;",
         '  }',
-        "  const th = getThaiFundQuote_(symbol, '1M', false);",
-        "  if (th.status === 'success' && th.price > 0) return th.price;",
-        "  const fallbackIntl = getIntlQuote_(symbol, '5d');",
-        "  if (fallbackIntl.status === 'success' && fallbackIntl.price > 0) return fallbackIntl.price;",
+        "  const intl = getIntlQuote_(symbol, '5d');",
+        "  if (intl.status === 'success' && intl.price > 0) return intl.price;",
+        "  if (thaiType !== 'กองทุนไทย') {",
+        "    const thFallback = getThaiFundQuote_(symbol, '1M', false);",
+        "    if (thFallback.status === 'success' && thFallback.price > 0) return thFallback.price;",
+        '  }',
         '  return 0;',
         '}',
         '',
@@ -4749,7 +4974,7 @@
           btn.innerHTML = '✓ คัดลอกแล้ว! นำไปวางใน Apps Script ได้เลย';
           setTimeout(() => { btn.innerHTML = orig; }, 2600);
         }
-        showToast('คัดลอกโค้ด Google Apps Script (v2.1) ลงคลิปบอร์ดแล้ว!', 'success');
+        showToast('คัดลอกโค้ด Google Apps Script (v2.2) ลงคลิปบอร์ดแล้ว!', 'success');
       } catch (e) {
         if (preview) { preview.focus(); preview.select(); }
         showToast('กด Ctrl + C เพื่อคัดลอกโค้ดในช่องด้านบนได้เลยครับ', 'info');
@@ -4762,10 +4987,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'GoogleAppsScript_Code.gs';
+      a.download = 'GoogleAppsScript_Code_v2.2.gs';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('ดาวน์โหลด GoogleAppsScript_Code.gs สำเร็จ', 'success');
+      showToast('ดาวน์โหลด GoogleAppsScript_Code_v2.2.gs สำเร็จ', 'success');
     }
 
     async function verifyCloudAppsScriptUpgrade() {
@@ -4773,26 +4998,31 @@
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบ...';
       try {
-        const res = await fetch(getApiUrl());
+        const res = await fetch(`${getApiUrl()}?_t=${Date.now()}`, { cache: 'no-store' });
         const json = await res.json();
-        if (json.status === 'success' && Array.isArray(json.capabilities) && json.capabilities.includes('instant_line_alert')) {
+        if (json.status === 'success' && Array.isArray(json.capabilities) && json.capabilities.includes('sheet_cost_sync')) {
           cloudSupportsFunds = true;
           cloudSupportsInstantLine = true;
+          cloudSupportsCostSync = true;
           if (typeof json.lineConfigured === 'boolean') cloudLineConfigured = json.lineConfigured;
           if (marketEngineMode === 'STANDALONE') marketEngineMode = 'CLOUD';
           updateEngineStatusUI();
           updateLiveAlertBanner();
+          await loadWatchlist(false);
           showToast(json.lineConfigured
-            ? '🎉 ยืนยันสำเร็จ! Apps Script v2.1 + LINE แจ้งเตือน 1 นาที พร้อมใช้งานแล้ว'
-            : '✓ อัปเกรดเป็น v2.1 แล้ว แต่ยังไม่ได้ใส่ LINE_CHANNEL_ACCESS_TOKEN ในโค้ดครับ', json.lineConfigured ? 'success' : 'info');
-        } else if (json.status === 'success' && Array.isArray(json.capabilities) && json.capabilities.includes('th_fund')) {
+            ? '🎉 ยืนยันสำเร็จ! Apps Script v2.2 (ซิงก์ 8 กลุ่ม + ต้นทุน 2 ทาง + LINE OA) พร้อมใช้งานแล้ว'
+            : '✓ อัปเกรดเป็น v2.2 แล้ว แต่ยังไม่ได้ใส่ LINE_CHANNEL_ACCESS_TOKEN ในโค้ดครับ', json.lineConfigured ? 'success' : 'info');
+        } else if (json.status === 'success' && Array.isArray(json.capabilities) && json.capabilities.includes('instant_line_alert')) {
           cloudSupportsFunds = true;
-          cloudSupportsInstantLine = false;
+          cloudSupportsInstantLine = true;
+          cloudSupportsCostSync = false;
+          if (typeof json.lineConfigured === 'boolean') cloudLineConfigured = json.lineConfigured;
           updateEngineStatusUI();
-          showToast('ยังเป็น v2.0 — วางโค้ด v2.1 แล้วกด Deploy > Manage deployments > New version นะครับ', 'info');
+          showToast('ยังเป็น v2.1 — วางโค้ด v2.2 + Run upgradeSheetToV22 แล้วกด Deploy > New version นะครับ', 'info');
         } else {
           cloudSupportsFunds = false;
           cloudSupportsInstantLine = false;
+          cloudSupportsCostSync = false;
           updateEngineStatusUI();
           showToast('ยังตรวจพบเวอร์ชันเดิม — อย่าลืมกด Deploy > Manage deployments > New version หลังวางโค้ดนะครับ', 'info');
         }
@@ -4806,20 +5036,24 @@
 
     async function copyWatchlistTsvForSheet() {
       if (!allItems.length) { showToast('ไม่มีรายการในพอร์ตสำหรับคัดลอก', 'info'); return; }
-      const headers = ['ID', 'Symbol', 'Type', 'Name', 'CurrentPrice', 'BuyTarget', 'SellTarget', 'Status', 'LastAlert'];
+      const headers = ['ID', 'Symbol', 'Type', 'Name', 'CurrentPrice', 'BuyTarget', 'SellTarget', 'Status', 'LastAlert', 'AvgCost', 'Units'];
       const lines = [headers.join('\t')];
       allItems.forEach(it => {
+        const cls = classifyAsset(it);
         const price = getEffectivePrice(it);
+        const h = getItemHolding(it) || {};
         const row = [
           it.ID || '',
           it.Symbol || '',
-          it.Type || 'STOCK',
+          ASSET_CLASSES[cls]?.label || it.Type || 'หุ้นนอก',
           it.Name || it.Symbol || '',
           price > 0 ? price : (it.CurrentPrice || 0),
           parseNumericPrice(it.BuyTarget),
           parseNumericPrice(it.SellTarget),
           it.Status || 'ACTIVE',
-          it.LastAlert || ''
+          it.LastAlert || '',
+          h.avgCost > 0 ? h.avgCost : '',
+          h.units > 0 ? h.units : ''
         ].map(v => String(v).replace(/\t|\r?\n/g, ' '));
         lines.push(row.join('\t'));
       });
