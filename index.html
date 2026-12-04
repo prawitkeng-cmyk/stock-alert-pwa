@@ -1787,7 +1787,8 @@
       if (rawType === 'INTL_GOLD' || rawType === 'ทองคำนอก' || rawType === 'ทองโลก') return 'INTL_GOLD';
       if (rawType === 'TH_GOLD' || rawType === 'ทองคำไทย' || rawType === 'ทองไทย') return 'TH_GOLD';
       if (rawType === 'CRYPTO' || rawType === 'คริปโต' || rawType === 'CRYPTOCURRENCY') return 'CRYPTO';
-      if (rawType === 'TH_FUND' || rawType === 'กองทุนไทย') return 'TH_FUND';
+      const hasExplicitExchangePrefix = /^(NASDAQ|NYSE|NYSEARCA|AMEX|HKG|TYO|LON|AMS|ETR|SGX|BKK|SET|CURRENCY|CRYPTO|BINANCE):/i.test(sym);
+      if ((rawType === 'TH_FUND' || rawType === 'กองทุนไทย') && !hasExplicitExchangePrefix) return 'TH_FUND';
       if (rawType === 'INTL_FUND' || rawType === 'ETF' || rawType === 'กองทุนต่างประเทศ') return 'INTL_FUND';
       if (rawType === 'สกุลเงิน' || rawType === 'CURRENCY' || rawType === 'FX') return 'FX';
 
@@ -5288,12 +5289,6 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
