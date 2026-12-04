@@ -327,7 +327,7 @@
         </button>
 
         <!-- Add Asset -->
-        <button onclick="openAddModal('TH_FUND')"
+        <button onclick="openAddModal(currentFilter !== 'ALL' ? currentFilter : 'INTL_STOCK')"
           class="accent-bg inline-flex items-center gap-1 font-semibold px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer shrink-0 ml-auto sm:ml-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -453,24 +453,36 @@
       </div>
     </section>
 
-    <!-- Control Bar: 5 Asset Category Tabs + Search + Filters + View Mode -->
+    <!-- Control Bar: Asset Category Tabs + Search + Filters + View Mode -->
     <section class="surface border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
       <!-- Row 1: Category Pills + Options -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5" id="categoryFilterBar">
-          <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+          <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
             ทั้งหมด <span class="ml-1 font-mono-num opacity-80" id="countALL">0</span>
           </button>
-          <button onclick="setFilter('TH_FUND')" data-filter="TH_FUND" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
-            🇹🇭 กองทุนไทย <span class="ml-1 font-mono-num opacity-80" id="countTH_FUND">0</span>
+          <button onclick="setFilter('INTL_STOCK')" data-filter="INTL_STOCK" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            🇺🇸 หุ้นนอก <span class="ml-1 font-mono-num opacity-80" id="countINTL_STOCK">0</span>
           </button>
-          <button onclick="setFilter('INTL_FUND')" data-filter="INTL_FUND" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
-            🌍 กองทุนนอก / ETF <span class="ml-1 font-mono-num opacity-80" id="countINTL_FUND">0</span>
+          <button onclick="setFilter('TH_STOCK')" data-filter="TH_STOCK" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            🇹🇭 หุ้นไทย <span class="ml-1 font-mono-num opacity-80" id="countTH_STOCK">0</span>
           </button>
-          <button onclick="setFilter('STOCK')" data-filter="STOCK" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
-            📈 หุ้น / ทองคำ <span class="ml-1 font-mono-num opacity-80" id="countSTOCK">0</span>
+          <button onclick="setFilter('INTL_GOLD')" data-filter="INTL_GOLD" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            🌎 ทองคำนอก <span class="ml-1 font-mono-num opacity-80" id="countINTL_GOLD">0</span>
           </button>
-          <button onclick="setFilter('FX')" data-filter="FX" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+          <button onclick="setFilter('TH_GOLD')" data-filter="TH_GOLD" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            🥇 ทองคำไทย <span class="ml-1 font-mono-num opacity-80" id="countTH_GOLD">0</span>
+          </button>
+          <button onclick="setFilter('CRYPTO')" data-filter="CRYPTO" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            ₿ คริปโต <span class="ml-1 font-mono-num opacity-80" id="countCRYPTO">0</span>
+          </button>
+          <button onclick="setFilter('TH_FUND')" data-filter="TH_FUND" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            🏛️ กองทุนไทย <span class="ml-1 font-mono-num opacity-80" id="countTH_FUND">0</span>
+          </button>
+          <button onclick="setFilter('INTL_FUND')" data-filter="INTL_FUND" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+            🌍 กองทุนนอก/ETF <span class="ml-1 font-mono-num opacity-80" id="countINTL_FUND">0</span>
+          </button>
+          <button onclick="setFilter('FX')" data-filter="FX" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
             💱 สกุลเงิน <span class="ml-1 font-mono-num opacity-80" id="countFX">0</span>
           </button>
         </div>
@@ -505,7 +517,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input type="text" id="searchInput" oninput="onSearchChange(this.value)"
-            placeholder="ค้นหาชื่อกองทุน, สัญลักษณ์, บลจ., สกุลเงิน... (Ctrl + K)"
+            placeholder="ค้นหาชื่อหุ้น, ทอง, คริปโต, กองทุน, สัญลักษณ์... (Ctrl + K)"
             class="pro-input w-full rounded-xl pl-9 pr-8 py-2 text-sm" />
           <button type="button" id="btnClearSearch" onclick="clearSearch()" title="ล้างคำค้นหา"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:opacity-100 text-lg leading-none cursor-pointer">&times;</button>
@@ -520,6 +532,8 @@
             <option value="TRIGGERED">แจ้งเตือนแล้ว (TRIGGERED)</option>
             <option value="BREACHING">🔥 กำลังถึงเป้าซื้อ/ขายตอนนี้</option>
             <option value="NEAR">⚡ ใกล้ถึงเป้า (≤ 5%)</option>
+            <option value="PROFIT">🟢 กำลังกำไร (ราคา ≥ ต้นทุน)</option>
+            <option value="LOSS">🔴 กำลังขาดทุน (ราคา &lt; ต้นทุน)</option>
           </select>
         </div>
 
@@ -528,6 +542,8 @@
           <select id="sortSelect" onchange="setSortByDropdown(this.value)"
             class="pro-input w-full rounded-xl px-3 py-2 text-sm cursor-pointer">
             <option value="DEFAULT:ASC">เรียงตาม: ลำดับในชีต (ค่าเริ่มต้น)</option>
+            <option value="PNL:DESC">เรียงตาม: กำไร % สูง → ต่ำ</option>
+            <option value="PNL:ASC">เรียงตาม: ขาดทุน % มาก → น้อย</option>
             <option value="PROXIMITY:ASC">เรียงตาม: ใกล้ถึงเป้าซื้อ/ขายมากสุด</option>
             <option value="CHANGE:DESC">เรียงตาม: เปลี่ยนแปลง 1D มาก → น้อย</option>
             <option value="CHANGE:ASC">เรียงตาม: เปลี่ยนแปลง 1D น้อย → มาก</option>
@@ -572,26 +588,32 @@
             <tr class="surface-subtle border-b text-[11px] uppercase tracking-wider text-muted">
               <th class="py-3.5 px-4">
                 <button type="button" onclick="toggleColumnSort('NAME')" class="inline-flex items-center gap-1 font-semibold hover:opacity-80 uppercase cursor-pointer">
-                  <span>สินทรัพย์ / กองทุน</span>
+                  <span>สินทรัพย์</span>
                   <span class="sort-indicator" data-col="NAME">↕</span>
                 </button>
               </th>
               <th class="py-3.5 px-3">
                 <button type="button" onclick="toggleColumnSort('TYPE')" class="inline-flex items-center gap-1 font-semibold hover:opacity-80 uppercase cursor-pointer">
-                  <span>ประเภท</span>
+                  <span>กลุ่มสินทรัพย์</span>
                   <span class="sort-indicator" data-col="TYPE">↕</span>
                 </button>
               </th>
               <th class="py-3.5 px-3 text-right">
                 <button type="button" onclick="toggleColumnSort('PRICE')" class="inline-flex items-center justify-end gap-1 font-semibold hover:opacity-80 uppercase cursor-pointer">
-                  <span>ราคาล่าสุด / NAV</span>
+                  <span>ราคาล่าสุด</span>
                   <span class="sort-indicator" data-col="PRICE">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-3 text-right">
+                <button type="button" onclick="toggleColumnSort('PNL')" class="inline-flex items-center justify-end gap-1 font-semibold hover:opacity-80 uppercase cursor-pointer">
+                  <span>ต้นทุน / กำไร-ขาดทุน</span>
+                  <span class="sort-indicator" data-col="PNL">↕</span>
                 </button>
               </th>
               <th class="py-3.5 px-3 text-center hidden xl:table-cell">
                 <span class="font-semibold">แนวโน้ม 1M</span>
               </th>
-              <th class="py-3.5 px-4 min-w-[260px]">
+              <th class="py-3.5 px-4 min-w-[240px]">
                 <div class="flex items-center justify-between gap-2">
                   <button type="button" onclick="toggleColumnSort('BUY')" class="inline-flex items-center gap-1 font-semibold hover:opacity-80 uppercase cursor-pointer">
                     <span>เป้าซื้อ</span>
@@ -618,7 +640,7 @@
           </thead>
           <tbody id="watchlistBody" class="divide-y" style="border-color: var(--border-color);">
             <tr>
-              <td colspan="7" class="py-12 px-4 text-center">
+              <td colspan="8" class="py-12 px-4 text-center">
                 <div class="space-y-3 animate-pulse max-w-md mx-auto">
                   <div class="h-4 rounded w-3/4 mx-auto opacity-20 bg-slate-400"></div>
                   <div class="h-4 rounded w-1/2 mx-auto opacity-20 bg-slate-400"></div>
@@ -722,35 +744,43 @@
     <div class="surface border rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-lg font-bold">➕ เพิ่มสินทรัพย์ / กองทุนใหม่</h2>
-          <p class="text-xs text-muted">รองรับค้นหาและดึง NAV กองทุนไทยและต่างประเทศอัตโนมัติ</p>
+          <h2 class="text-lg font-bold">➕ เพิ่มสินทรัพย์ใหม่</h2>
+          <p class="text-xs text-muted">รองรับหุ้นนอก หุ้นไทย ทองคำนอก ทองคำไทย คริปโต กองทุน และสกุลเงิน</p>
         </div>
         <button onclick="closeAddModal()" class="text-muted hover:opacity-100 text-2xl leading-none cursor-pointer">&times;</button>
       </div>
 
-      <!-- 4 Asset Class Selector Tabs -->
-      <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl surface-subtle border mb-4" style="border-color: var(--border-color);">
+      <!-- 8 Asset Class Selector Tabs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-xl surface-subtle border mb-4" style="border-color: var(--border-color);">
+        <button type="button" onclick="selectAddMode('INTL_STOCK')" data-add-mode="INTL_STOCK"
+          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🇺🇸 หุ้นนอก</button>
+        <button type="button" onclick="selectAddMode('TH_STOCK')" data-add-mode="TH_STOCK"
+          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🇹🇭 หุ้นไทย</button>
+        <button type="button" onclick="selectAddMode('INTL_GOLD')" data-add-mode="INTL_GOLD"
+          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🌎 ทองคำนอก</button>
+        <button type="button" onclick="selectAddMode('TH_GOLD')" data-add-mode="TH_GOLD"
+          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🥇 ทองคำไทย</button>
+        <button type="button" onclick="selectAddMode('CRYPTO')" data-add-mode="CRYPTO"
+          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">₿ คริปโต</button>
         <button type="button" onclick="selectAddMode('TH_FUND')" data-add-mode="TH_FUND"
-          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🇹🇭 กองทุนไทย</button>
+          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🏛️ กองทุนไทย</button>
         <button type="button" onclick="selectAddMode('INTL_FUND')" data-add-mode="INTL_FUND"
           class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">🌍 กองทุนนอก</button>
-        <button type="button" onclick="selectAddMode('STOCK')" data-add-mode="STOCK"
-          class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">📈 หุ้น/ทอง</button>
         <button type="button" onclick="selectAddMode('FX')" data-add-mode="FX"
           class="add-mode-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer">💱 สกุลเงิน</button>
       </div>
 
       <form id="addForm" onsubmit="submitAdd(event)" class="space-y-3.5">
-        <input type="hidden" id="addMode" value="TH_FUND" />
+        <input type="hidden" id="addMode" value="INTL_STOCK" />
         <input type="hidden" id="addMetaJson" value="" />
 
         <!-- Live Search Autocomplete Field -->
         <div class="relative">
-          <label class="block text-xs font-medium text-muted mb-1" id="addSymbolLabel">ค้นหา / รหัสกองทุนรวมไทย (Symbol)</label>
+          <label class="block text-xs font-medium text-muted mb-1" id="addSymbolLabel">ค้นหา / รหัสสินทรัพย์ (Symbol)</label>
           <div class="flex gap-2">
             <input type="text" id="addSymbol" required autocomplete="off"
               oninput="onAddSymbolInput(this.value)"
-              placeholder="พิมพ์เช่น K-US500X-A(A), SCBSEMI(A), SCBS&P500..."
+              placeholder="พิมพ์เช่น NASDAQ:NVDA, NYSE:TSM..."
               class="pro-input flex-1 rounded-xl px-3 py-2.5 text-sm font-mono-num" />
             <button type="button" onclick="fetchAddLiveQuote()" id="btnFetchAddQuote"
               class="surface-subtle border hover:opacity-90 px-3 py-2.5 rounded-xl text-xs font-semibold accent-text shrink-0 cursor-pointer">
@@ -780,7 +810,7 @@
         <!-- Display Name -->
         <div>
           <label class="block text-xs font-medium text-muted mb-1">ชื่อเรียกในพอร์ต (Display Name)</label>
-          <input type="text" id="addName" placeholder="เช่น กองทุนหุ้นสหรัฐฯ S&P 500, Vanguard All-World"
+          <input type="text" id="addName" placeholder="เช่น NVIDIA, ทองแท่ง 96.5%, Bitcoin"
             class="pro-input w-full rounded-xl px-3 py-2.5 text-sm" />
         </div>
 
@@ -788,12 +818,12 @@
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
             <label class="block text-xs font-medium text-purple-500 mb-1" id="addPriceLabel">ราคา / NAV ล่าสุด (ดึงอัตโนมัติ หรือกรอกเอง)</label>
-            <input type="number" step="any" id="addManualPrice" placeholder="เช่น 14.9341"
+            <input type="number" step="any" id="addManualPrice" oninput="updateAddPnLPreview()" placeholder="เช่น 150.50"
               class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
           </div>
           <div>
             <label class="block text-xs font-medium text-muted mb-1">สกุลเงิน</label>
-            <select id="addCurrency" class="pro-input w-full rounded-xl px-2.5 py-2.5 text-sm font-mono-num">
+            <select id="addCurrency" onchange="updateAddPnLPreview()" class="pro-input w-full rounded-xl px-2.5 py-2.5 text-sm font-mono-num">
               <option value="THB">THB (฿)</option>
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
@@ -831,20 +861,26 @@
           </div>
         </div>
 
-        <!-- Optional Portfolio Position (Units & Avg Cost — stored locally) -->
-        <details class="surface-subtle border rounded-xl p-3">
-          <summary class="text-xs font-semibold cursor-pointer select-none text-muted">💼 บันทึกจำนวนหน่วยที่ถือครอง (ไม่บังคับ — ใช้คำนวณมูลค่าพอร์ต &amp; กำไร/ขาดทุน)</summary>
-          <div class="grid grid-cols-2 gap-3 mt-3">
+        <!-- Cost Price & Profit/Loss Section (Visible directly — no need to enter units) -->
+        <div class="surface-subtle border rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-semibold">💰 ราคาต้นทุน &amp; คำนวณกำไร/ขาดทุน</p>
+            <span class="text-[10px] text-muted">ใส่แค่ต้นทุนก็ดู % กำไร/ขาดทุนได้</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] text-muted mb-1">จำนวนหน่วย / หุ้น (Units)</label>
-              <input type="number" step="any" id="addUnits" placeholder="0" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
+              <label class="block text-[11px] font-medium text-amber-600 dark:text-amber-400 mb-1">ราคาต้นทุนต่อหน่วย (Avg Cost)</label>
+              <input type="number" step="any" id="addAvgCost" oninput="updateAddPnLPreview()" placeholder="เช่น 145.50"
+                class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
             </div>
             <div>
-              <label class="block text-[11px] text-muted mb-1">ต้นทุนเฉลี่ย (Avg Cost)</label>
-              <input type="number" step="any" id="addAvgCost" placeholder="0" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
+              <label class="block text-[11px] text-muted mb-1">จำนวนหน่วย / หุ้น (ไม่บังคับ)</label>
+              <input type="number" step="any" id="addUnits" oninput="updateAddPnLPreview()" placeholder="0"
+                class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
             </div>
           </div>
-        </details>
+          <div id="addPnLPreview" class="hidden text-xs rounded-lg px-2.5 py-1.5 border font-mono-num"></div>
+        </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border text-sm text-muted hover:opacity-100 cursor-pointer" style="border-color: var(--border-color);">ยกเลิก</button>
@@ -856,9 +892,9 @@
 
   <!-- ==================== MODAL 3: EDIT ASSET / TARGET / HOLDINGS ==================== -->
   <div id="editModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
-    <div class="surface border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="surface border rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold">✏️ แก้ไขเป้าแจ้งเตือน &amp; พอร์ตถือครอง</h2>
+        <h2 class="text-lg font-bold">✏️ แก้ไขเป้าแจ้งเตือน &amp; ราคาต้นทุน</h2>
         <button onclick="closeEditModal()" class="text-muted hover:opacity-100 text-2xl leading-none cursor-pointer">&times;</button>
       </div>
       <form id="editForm" onsubmit="submitEdit(event)" class="space-y-4">
@@ -880,17 +916,21 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-muted mb-1">หมวดแสดงผล</label>
-            <select id="editAssetClass" class="pro-input w-full rounded-xl px-2.5 py-2 text-xs">
-              <option value="TH_FUND">🇹🇭 กองทุนรวมไทย</option>
+            <label class="block text-xs font-medium text-muted mb-1">กลุ่มสินทรัพย์</label>
+            <select id="editAssetClass" onchange="onEditAssetClassChange()" class="pro-input w-full rounded-xl px-2.5 py-2 text-xs">
+              <option value="INTL_STOCK">🇺🇸 หุ้นนอก</option>
+              <option value="TH_STOCK">🇹🇭 หุ้นไทย</option>
+              <option value="INTL_GOLD">🌎 ทองคำนอก</option>
+              <option value="TH_GOLD">🥇 ทองคำไทย</option>
+              <option value="CRYPTO">₿ คริปโต</option>
+              <option value="TH_FUND">🏛️ กองทุนไทย</option>
               <option value="INTL_FUND">🌍 กองทุนนอก / ETF</option>
-              <option value="STOCK">📈 หุ้น / ทองคำ</option>
               <option value="FX">💱 สกุลเงิน (FX)</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-muted mb-1">สกุลเงิน</label>
-            <select id="editCurrency" class="pro-input w-full rounded-xl px-2.5 py-2 text-xs font-mono-num">
+            <select id="editCurrency" onchange="updateEditPnLPreview()" class="pro-input w-full rounded-xl px-2.5 py-2 text-xs font-mono-num">
               <option value="THB">THB (฿)</option>
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
@@ -904,9 +944,9 @@
 
         <div id="editManualPriceGroup">
           <label class="block text-xs font-medium text-purple-500 mb-1">อัปเดตราคา / NAV ล่าสุด</label>
-          <input type="number" step="any" id="editManualPrice" placeholder="เช่น 14.9341"
+          <input type="number" step="any" id="editManualPrice" oninput="updateEditPnLPreview()" placeholder="เช่น 14.9341"
             class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
-          <p class="text-[11px] text-muted mt-1">รองรับทศนิยมสูงสุด 4 ตำแหน่งสำหรับ NAV กองทุนรวม</p>
+          <p class="text-[11px] text-muted mt-1">สำหรับทองคำไทย / กองทุนรวม / คริปโต หรือปรับราคาเอง</p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -930,19 +970,26 @@
           </div>
         </div>
 
-        <!-- Local Holdings Editor -->
+        <!-- Cost Price & Holdings Editor -->
         <div class="surface-subtle border rounded-xl p-3 space-y-2">
-          <p class="text-xs font-semibold text-muted">💼 พอร์ตถือครองส่วนตัว (บันทึกในเครื่องนี้)</p>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-xs font-semibold">💰 ราคาต้นทุน &amp; กำไร/ขาดทุน</p>
+            <button type="button" id="editCostFromNameBtn" onclick="applyCostHintFromName()"
+              class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-medium cursor-pointer hover:opacity-85"></button>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] text-muted mb-1">จำนวนหน่วย (Units)</label>
-              <input type="number" step="any" id="editUnits" placeholder="0" class="pro-input w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num" />
+              <label class="block text-[11px] font-medium text-amber-600 dark:text-amber-400 mb-1">ราคาต้นทุนต่อหน่วย (Avg Cost)</label>
+              <input type="number" step="any" id="editAvgCost" oninput="updateEditPnLPreview()" placeholder="เช่น 155.09"
+                class="pro-input w-full rounded-xl px-2.5 py-2 text-xs font-mono-num" />
             </div>
             <div>
-              <label class="block text-[11px] text-muted mb-1">ต้นทุนเฉลี่ย (Avg Cost)</label>
-              <input type="number" step="any" id="editAvgCost" placeholder="0" class="pro-input w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num" />
+              <label class="block text-[11px] text-muted mb-1">จำนวนหน่วย (ไม่บังคับ)</label>
+              <input type="number" step="any" id="editUnits" oninput="updateEditPnLPreview()" placeholder="0"
+                class="pro-input w-full rounded-xl px-2.5 py-2 text-xs font-mono-num" />
             </div>
           </div>
+          <div id="editPnLPreview" class="hidden text-xs rounded-lg px-2.5 py-1.5 border font-mono-num"></div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -1113,6 +1160,9 @@
             <div id="dtDistSummary" class="text-[11px] text-muted border-t pt-1.5" style="border-color: var(--border-color);">-</div>
           </div>
         </div>
+
+        <!-- Cost Price & Profit/Loss Card -->
+        <div id="dtPnLCard" class="hidden border rounded-xl p-3.5"></div>
 
         <!-- Interactive Historical Price Chart -->
         <div class="surface-subtle border rounded-xl p-4 space-y-3">
@@ -1348,6 +1398,55 @@
       { symbol: 'GLD', name: 'SPDR Gold Shares ETF', quoteType: 'ETF', exchange: 'NYSEArca', currency: 'USD', tag: 'Gold & Bond' },
       { symbol: 'TLT', name: 'iShares 20+ Year Treasury Bond ETF', quoteType: 'ETF', exchange: 'NASDAQ', currency: 'USD', tag: 'Gold & Bond' }
     ];
+
+    const ASSET_CLASS_ORDER = ['INTL_STOCK', 'TH_STOCK', 'INTL_GOLD', 'TH_GOLD', 'CRYPTO', 'TH_FUND', 'INTL_FUND', 'FX'];
+    const ASSET_CLASSES = {
+      INTL_STOCK: { key: 'INTL_STOCK', icon: '🇺🇸', label: 'หุ้นนอก', short: 'หุ้นนอก', color: '#2563eb', badgeCls: 'bg-blue-500/15 text-blue-500 border-blue-500/25', pillCls: 'bg-blue-500/12 text-blue-500' },
+      TH_STOCK:   { key: 'TH_STOCK',   icon: '🇹🇭', label: 'หุ้นไทย', short: 'หุ้นไทย', color: '#10b981', badgeCls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25', pillCls: 'bg-emerald-500/12 text-emerald-500' },
+      INTL_GOLD:  { key: 'INTL_GOLD',  icon: '🌎', label: 'ทองคำนอก', short: 'ทองนอก', color: '#ca8a04', badgeCls: 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/25', pillCls: 'bg-yellow-500/12 text-yellow-600' },
+      TH_GOLD:    { key: 'TH_GOLD',    icon: '🥇', label: 'ทองคำไทย', short: 'ทองไทย', color: '#f59e0b', badgeCls: 'bg-amber-500/15 text-amber-500 border-amber-500/25', pillCls: 'bg-amber-500/12 text-amber-500' },
+      CRYPTO:     { key: 'CRYPTO',     icon: '₿',  label: 'คริปโต', short: 'คริปโต', color: '#f97316', badgeCls: 'bg-orange-500/15 text-orange-500 border-orange-500/25', pillCls: 'bg-orange-500/12 text-orange-500' },
+      TH_FUND:    { key: 'TH_FUND',    icon: '🏛️', label: 'กองทุนไทย', short: 'กองทุนไทย', color: '#8b5cf6', badgeCls: 'bg-purple-500/15 text-purple-500 border-purple-500/25', pillCls: 'bg-purple-500/12 text-purple-500' },
+      INTL_FUND:  { key: 'INTL_FUND',  icon: '🌍', label: 'กองทุนนอก/ETF', short: 'กองทุนนอก', color: '#0ea5e9', badgeCls: 'bg-sky-500/15 text-sky-500 border-sky-500/25', pillCls: 'bg-sky-500/12 text-sky-500' },
+      FX:         { key: 'FX',         icon: '💱', label: 'สกุลเงิน', short: 'FX', color: '#14b8a6', badgeCls: 'bg-teal-500/15 text-teal-500 border-teal-500/25', pillCls: 'bg-teal-500/12 text-teal-500' }
+    };
+
+    const ASSET_PRESETS = {
+      TH_GOLD: [
+        { sym: 'BKK:GOLD99', name: 'ทองคำแท่ง 99.99% (แม่ทองสุข / ไทย)', sub: 'ทองคำไทย (บาท)' },
+        { sym: 'BKK:GOLD96', name: 'ทองคำแท่ง 96.5% (สมาคมค้าทองคำ)', sub: 'ทองคำไทย (บาท)' },
+        { sym: 'BKK:GOLD-HSH', name: 'ทองคำแท่ง ฮั่วเซ่งเฮง', sub: 'ทองคำไทย (บาท)' }
+      ],
+      INTL_GOLD: [
+        { sym: 'GC=F', name: 'Gold Futures (COMEX ทองคำโลก)', sub: 'USD / oz' },
+        { sym: 'NYSEARCA:GLD', name: 'SPDR Gold Shares (GLD)', sub: 'Gold ETF • USD' },
+        { sym: 'NYSEARCA:IAU', name: 'iShares Gold Trust (IAU)', sub: 'Gold ETF • USD' },
+        { sym: 'SI=F', name: 'Silver Futures (COMEX โลหะเงิน)', sub: 'USD / oz' }
+      ],
+      CRYPTO: [
+        { sym: 'BTC-USD', name: 'Bitcoin (BTC)', sub: 'Crypto • USD' },
+        { sym: 'ETH-USD', name: 'Ethereum (ETH)', sub: 'Crypto • USD' },
+        { sym: 'SOL-USD', name: 'Solana (SOL)', sub: 'Crypto • USD' },
+        { sym: 'XRP-USD', name: 'XRP (Ripple)', sub: 'Crypto • USD' },
+        { sym: 'BNB-USD', name: 'BNB (Binance Coin)', sub: 'Crypto • USD' },
+        { sym: 'DOGE-USD', name: 'Dogecoin (DOGE)', sub: 'Crypto • USD' },
+        { sym: 'ADA-USD', name: 'Cardano (ADA)', sub: 'Crypto • USD' },
+        { sym: 'SUI-USD', name: 'Sui (SUI)', sub: 'Crypto • USD' },
+        { sym: 'BTC-THB', name: 'Bitcoin / บาท (BTC-THB)', sub: 'Crypto • THB' }
+      ],
+      TH_STOCK: [
+        { sym: 'BKK:PTT', name: 'ปตท. (PTT)', sub: 'SET • THB' },
+        { sym: 'BKK:PTTGC', name: 'พีทีที โกลบอล เคมิคอล (PTTGC)', sub: 'SET • THB' },
+        { sym: 'BKK:CPALL', name: 'ซีพี ออลล์ (CPALL)', sub: 'SET • THB' },
+        { sym: 'BKK:AOT', name: 'ท่าอากาศยานไทย (AOT)', sub: 'SET • THB' },
+        { sym: 'BKK:ADVANC', name: 'แอดวานซ์ อินโฟร์ เซอร์วิส (ADVANC)', sub: 'SET • THB' },
+        { sym: 'BKK:DELTA', name: 'เดลต้า อีเลคโทรนิคส์ (DELTA)', sub: 'SET • THB' },
+        { sym: 'BKK:KBANK', name: 'ธนาคารกสิกรไทย (KBANK)', sub: 'SET • THB' },
+        { sym: 'BKK:SCB', name: 'เอสซีบี เอกซ์ (SCB)', sub: 'SET • THB' },
+        { sym: 'BKK:BDMS', name: 'กรุงเทพดุสิตเวชการ (BDMS)', sub: 'SET • THB' },
+        { sym: 'BKK:GULF', name: 'กัลฟ์ เอ็นเนอร์จี (GULF)', sub: 'SET • THB' }
+      ]
+    };
 
     // Runtime State
     let uiConfig = loadJsonStorage(CONFIG_STORAGE_KEY, DEFAULT_CONFIG);
@@ -1675,28 +1774,65 @@
     // =========================================================================
     function classifyAsset(item) {
       const sym = String(item.Symbol || '').trim();
+      const name = String(item.Name || '').trim();
       const rawType = String(item.Type || '').trim().toUpperCase();
       const savedMeta = assetMetaMap[sym] || assetMetaMap[sym.toUpperCase()] || {};
 
-      if (savedMeta.assetClass) return savedMeta.assetClass;
+      // Respect user-selected assetClass if it is one of the 8 specific classes (auto-migrate legacy 'STOCK')
+      if (savedMeta.assetClass && ASSET_CLASSES[savedMeta.assetClass]) return savedMeta.assetClass;
+
+      // Direct type matching
+      if (rawType === 'INTL_STOCK' || rawType === 'หุ้นนอก' || rawType === 'หุ้นต่างประเทศ') return 'INTL_STOCK';
+      if (rawType === 'TH_STOCK' || rawType === 'หุ้นไทย') return 'TH_STOCK';
+      if (rawType === 'INTL_GOLD' || rawType === 'ทองคำนอก' || rawType === 'ทองโลก') return 'INTL_GOLD';
+      if (rawType === 'TH_GOLD' || rawType === 'ทองคำไทย' || rawType === 'ทองไทย') return 'TH_GOLD';
+      if (rawType === 'CRYPTO' || rawType === 'คริปโต' || rawType === 'CRYPTOCURRENCY') return 'CRYPTO';
       if (rawType === 'TH_FUND' || rawType === 'กองทุนไทย') return 'TH_FUND';
       if (rawType === 'INTL_FUND' || rawType === 'ETF' || rawType === 'กองทุนต่างประเทศ') return 'INTL_FUND';
-      if (rawType === 'สกุลเงิน' || rawType === 'CURRENCY' || rawType === 'FX' || /^CURRENCY:/i.test(sym) || /=X$/i.test(sym)) return 'FX';
+      if (rawType === 'สกุลเงิน' || rawType === 'CURRENCY' || rawType === 'FX') return 'FX';
+
+      // Thai Gold detection (before FX/TH_STOCK because BKK:GOLD99 starts with BKK:)
+      if (/GOLD99|GOLD96|GOLDTH|THGOLD|GOLD-HSH|GOLD_TH/i.test(sym) ||
+          /ทองคำไทย|ทองไทย|ทองแท่ง|แม่ทองสุข|ฮั่วเซ่งเฮง|ออสสิริส|96\.5%|99\.99%/i.test(name)) {
+        return 'TH_GOLD';
+      }
+
+      // Crypto detection
+      const liveType = String(liveMarketCache[sym]?.instrumentType || '').toUpperCase();
+      const bareSym = sym.includes(':') ? sym.split(':')[1] : sym;
+      if (liveType === 'CRYPTOCURRENCY' ||
+          /-(USD|USDT|THB|EUR|BTC)$/i.test(sym) ||
+          /^(CRYPTO|BINANCE|COINBASE|BITKUB):/i.test(sym) ||
+          /^(BTC|ETH|SOL|XRP|BNB|DOGE|ADA|AVAX|DOT|TON|LINK|SUI|PEPE|SHIB|MATIC|POL|ARB|OP)$/i.test(bareSym)) {
+        return 'CRYPTO';
+      }
+
+      // FX detection
+      if (/^CURRENCY:/i.test(sym) || (/=X$/i.test(sym) && !/^XAU/i.test(sym))) return 'FX';
+
+      // Global Gold / Precious Metals detection
+      if (/^(GC=F|SI=F|XAUUSD|XAUUSD=X|XAU|GLD|IAU|SGOL|BAR|PHYS|GLDM|COMEX:GC)$/i.test(bareSym) ||
+          /^(XAU|COMEX:GC|OANDA:XAU)/i.test(sym) ||
+          /ทองคำนอก|ทองคำโลก|ทองโลก|Gold\s*(Spot|Futures|Shares|Trust)/i.test(name)) {
+        return 'INTL_GOLD';
+      }
 
       if (rawType === 'FUND') {
-        // Distinguish Thai Mutual Fund vs International Fund/ETF
         const looksIntl = /^(NYSEARCA|NASDAQ|NYSE|MUTF|LON|AMS|ETR|HKG|TYO|SGX):/i.test(sym) ||
           /\.(L|AS|DE|HK|T|SI|TO|SW|PA)$/i.test(sym) ||
           (/^[A-Z]{2,5}$/.test(sym) && !sym.includes('-'));
         return looksIntl ? 'INTL_FUND' : 'TH_FUND';
       }
 
-      // Check if a STOCK item is actually a well-known ETF
-      const bareSym = sym.includes(':') ? sym.split(':')[1] : sym;
+      // Thai Stock detection
+      if (/^(BKK|SET):/i.test(sym) || /\.BK$/i.test(sym)) return 'TH_STOCK';
+
+      // Known international ETFs
       if (POPULAR_INTL_FUNDS.some(f => f.symbol.toUpperCase() === bareSym.toUpperCase())) {
         return 'INTL_FUND';
       }
-      return 'STOCK';
+
+      return 'INTL_STOCK';
     }
 
     function inferCurrency(item) {
@@ -1706,15 +1842,16 @@
       if (live && live.currency) return live.currency;
       const meta = assetMetaMap[sym] || assetMetaMap[sym.toUpperCase()];
       if (meta && meta.currency) return meta.currency;
-      if (cls === 'TH_FUND') return 'THB';
-      if (/^(BKK|SET):/i.test(sym) || /\.BK$/i.test(sym)) return 'THB';
+      if (cls === 'TH_FUND' || cls === 'TH_STOCK' || cls === 'TH_GOLD') return 'THB';
+      if (/-THB$/i.test(sym) || /^(BKK|SET):/i.test(sym) || /\.BK$/i.test(sym)) return 'THB';
       if (/^CURRENCY:[A-Z]{3}([A-Z]{3})$/i.test(sym)) return sym.slice(-3).toUpperCase();
       if (/\.HK$|^HKG:/i.test(sym)) return 'HKD';
       if (/\.T$|^TYO:/i.test(sym)) return 'JPY';
       if (/\.AS$|\.DE$|\.PA$|^(AMS|ETR):/i.test(sym)) return 'EUR';
       if (/\.SI$|^SGX:/i.test(sym)) return 'SGD';
-      if (/^(NASDAQ|NYSE|NYSEARCA|MUTF):/i.test(sym)) return 'USD';
-      return cls === 'INTL_FUND' ? 'USD' : 'THB';
+      if (/^(NASDAQ|NYSE|NYSEARCA|MUTF):/i.test(sym) || /-USD$|-USDT$/i.test(sym)) return 'USD';
+      if (cls === 'INTL_STOCK' || cls === 'INTL_GOLD' || cls === 'INTL_FUND' || cls === 'CRYPTO') return 'USD';
+      return 'THB';
     }
 
     function getCurrencySymbol(cur) {
@@ -1735,7 +1872,63 @@
       const cls = classifyAsset(item);
       if (cls === 'TH_FUND') return 4;
       if (cls === 'FX') return 3;
+      if (cls === 'CRYPTO') {
+        const p = parseNumericPrice(liveMarketCache[item.Symbol]?.price || item.CurrentPrice);
+        if (p > 0 && p < 1) return 4;
+      }
       return 2;
+    }
+
+    function getItemHolding(item) {
+      if (!item) return null;
+      return holdingsMap[item.ID] || holdingsMap[item.Symbol] || null;
+    }
+
+    function computeItemPnL(item, overridePrice) {
+      const h = getItemHolding(item);
+      const avgCost = h ? parseNumericPrice(h.avgCost) : 0;
+      const units = h ? parseNumericPrice(h.units) : 0;
+      const price = overridePrice !== undefined ? parseNumericPrice(overridePrice) : getEffectivePrice(item);
+      const cur = inferCurrency(item);
+      const hasCost = avgCost > 0;
+      const hasUnits = units > 0;
+
+      if (!hasCost || price <= 0) {
+        const totalValue = hasUnits && price > 0 ? price * units : 0;
+        return {
+          avgCost, units, hasCost, hasUnits, price, cur,
+          diffPerUnit: null, pnlPct: null, isProfit: null,
+          totalCost: hasCost && hasUnits ? avgCost * units : 0,
+          totalValue,
+          totalPnL: null,
+          totalCostThb: hasCost && hasUnits ? convertToThb(avgCost * units, cur) : 0,
+          totalValueThb: totalValue > 0 ? convertToThb(totalValue, cur) : 0,
+          totalPnLThb: null
+        };
+      }
+
+      const diffPerUnit = price - avgCost;
+      const pnlPct = (diffPerUnit / avgCost) * 100;
+      const totalCost = hasUnits ? avgCost * units : 0;
+      const totalValue = hasUnits ? price * units : 0;
+      const totalPnL = hasUnits ? diffPerUnit * units : null;
+      const totalCostThb = hasUnits ? convertToThb(totalCost, cur) : 0;
+      const totalValueThb = hasUnits ? convertToThb(totalValue, cur) : 0;
+      const totalPnLThb = hasUnits ? (totalValueThb - totalCostThb) : null;
+
+      return {
+        avgCost, units, hasCost, hasUnits, price, cur,
+        diffPerUnit, pnlPct, isProfit: diffPerUnit >= 0,
+        totalCost, totalValue, totalPnL,
+        totalCostThb, totalValueThb, totalPnLThb
+      };
+    }
+
+    function extractCostHintFromName(name) {
+      const m = String(name || '').match(/\(([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\)/);
+      if (!m) return 0;
+      const val = parseNumericPrice(m[1]);
+      return val > 0 ? val : 0;
     }
 
     function parseNumericPrice(raw) {
@@ -1747,6 +1940,12 @@
     function formatNumber(val, decimals = 2) {
       const num = parseNumericPrice(val);
       return num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function formatSignedCurrency(val, curSym, decimals = 2) {
+      const n = Number(val || 0);
+      const sign = n >= 0 ? '+' : '-';
+      return `${sign}${curSym}${formatNumber(Math.abs(n), decimals)}`;
     }
 
     function formatThaiDateTime(raw) {
@@ -1846,7 +2045,7 @@
       } catch (err) {
         console.error(err);
         document.getElementById('watchlistBody').innerHTML =
-          `<tr><td colspan="7" class="py-12 px-4 text-center space-y-2">
+          `<tr><td colspan="8" class="py-12 px-4 text-center space-y-2">
             <p class="text-rose-500 font-medium">เชื่อมต่อ Google Apps Script API ไม่สำเร็จ</p>
             <p class="text-xs text-muted">ตรวจสอบ URL ในตั้งค่า (Alt+S) หรือ <button onclick="openToolsModal()" class="accent-text underline cursor-pointer">นำเข้าไฟล์ Portfolio_Alert_DB.xlsx</button> เพื่อใช้งานทันที</p>
           </td></tr>`;
@@ -1873,8 +2072,8 @@
             if (cls === 'TH_FUND') {
               q = await apiGetThaiFundQuote(item.Symbol, '1M', false);
             } else {
-              // Skip BKK:GOLD99 if not on Yahoo Finance
-              if (/GOLD99/i.test(item.Symbol)) continue;
+              // Skip Thai Gold shop tickers (not on Yahoo Finance)
+              if (cls === 'TH_GOLD' || /GOLD99|GOLD96|GOLD-HSH/i.test(item.Symbol)) continue;
               q = await apiGetIntlQuote(item.Symbol, '1M');
             }
             if (q && q.status === 'success' && q.price > 0) {
@@ -2029,7 +2228,8 @@
 
     function updateStats() {
       const total = allItems.length;
-      const counts = { TH_FUND: 0, INTL_FUND: 0, STOCK: 0, FX: 0 };
+      const counts = {};
+      ASSET_CLASS_ORDER.forEach(k => { counts[k] = 0; });
       let activeCount = 0;
       let triggeredCount = 0;
       let liveBreachCount = 0;
@@ -2040,6 +2240,10 @@
       let totalPortThb = 0;
       let totalCostThb = 0;
       let hasHoldings = false;
+      let costedCount = 0;
+      let profitCount = 0;
+      let lossCount = 0;
+      let pnlPctSum = 0;
 
       allItems.forEach(item => {
         const cls = classifyAsset(item);
@@ -2056,13 +2260,17 @@
           closestItem = { name: item.Name || item.Symbol, side: tm.nearestSide, pct: tm.nearestPct };
         }
 
-        const h = holdingsMap[item.ID] || holdingsMap[item.Symbol];
-        if (h && Number(h.units) > 0) {
+        const pnlInfo = computeItemPnL(item);
+        if (pnlInfo.hasUnits && pnlInfo.price > 0) {
           hasHoldings = true;
-          const cur = inferCurrency(item);
-          const price = getEffectivePrice(item);
-          totalPortThb += convertToThb(price * Number(h.units), cur);
-          totalCostThb += convertToThb(Number(h.avgCost || 0) * Number(h.units), cur);
+          totalPortThb += pnlInfo.totalValueThb;
+          totalCostThb += pnlInfo.totalCostThb;
+        }
+        if (pnlInfo.pnlPct !== null) {
+          costedCount++;
+          pnlPctSum += pnlInfo.pnlPct;
+          if (pnlInfo.isProfit) profitCount++;
+          else lossCount++;
         }
       });
 
@@ -2077,62 +2285,75 @@
         ? `ใกล้สุด: ${closestItem.name} (${closestItem.side === 'BUY' ? 'ซื้อ' : 'ขาย'} ${closestItem.pct.toFixed(1)}%)`
         : 'ตั้งเป้าซื้อ/ขายเพื่อติดตาม';
 
-      document.getElementById('statBreakdownPills').innerHTML = [
-        counts.TH_FUND ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/12 text-purple-500 font-medium">ไทย ${counts.TH_FUND}</span>` : '',
-        counts.INTL_FUND ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/12 text-sky-500 font-medium">นอก ${counts.INTL_FUND}</span>` : '',
-        counts.STOCK ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/12 text-emerald-500 font-medium">หุ้น ${counts.STOCK}</span>` : '',
-        counts.FX ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/12 text-amber-500 font-medium">FX ${counts.FX}</span>` : ''
-      ].join('');
+      document.getElementById('statBreakdownPills').innerHTML = ASSET_CLASS_ORDER
+        .filter(k => counts[k] > 0)
+        .map(k => {
+          const cfg = ASSET_CLASSES[k];
+          return `<span class="px-1.5 py-0.5 rounded ${cfg.pillCls} font-medium">${cfg.short} ${counts[k]}</span>`;
+        }).join('');
 
       document.getElementById('countALL').textContent = total;
-      document.getElementById('countTH_FUND').textContent = counts.TH_FUND;
-      document.getElementById('countINTL_FUND').textContent = counts.INTL_FUND;
-      document.getElementById('countSTOCK').textContent = counts.STOCK;
-      document.getElementById('countFX').textContent = counts.FX;
+      ASSET_CLASS_ORDER.forEach(k => {
+        const el = document.getElementById('count' + k);
+        if (el) el.textContent = counts[k] || 0;
+      });
 
-      // Portfolio Value Card
+      // Portfolio Value / Profit-Loss Summary Card
       const valEl = document.getElementById('statPortfolioValue');
       const pnlEl = document.getElementById('statPortfolioPnL');
+      const titleEl = document.getElementById('statValueTitle');
       if (hasHoldings) {
+        titleEl.textContent = 'มูลค่าพอร์ตรวม (THB)';
         valEl.textContent = '฿' + totalPortThb.toLocaleString('en-US', { maximumFractionDigits: 0 });
         if (totalCostThb > 0) {
           const pnl = totalPortThb - totalCostThb;
           const pnlPct = (pnl / totalCostThb) * 100;
-          const sign = pnl >= 0 ? '+' : '';
+          const sign = pnl >= 0 ? '+' : '-';
           pnlEl.className = `font-mono-num privacy-blur font-semibold ${pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
-          pnlEl.textContent = `${sign}฿${Math.round(pnl).toLocaleString()} (${sign}${pnlPct.toFixed(1)}%)`;
+          pnlEl.textContent = `${pnl >= 0 ? 'กำไร' : 'ขาดทุน'} ${sign}฿${Math.round(Math.abs(pnl)).toLocaleString()} (${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)`;
         } else {
           pnlEl.className = 'font-mono-num text-muted';
           pnlEl.textContent = 'ซิงก์:';
         }
+      } else if (costedCount > 0) {
+        titleEl.textContent = `สรุปกำไร/ขาดทุน (${costedCount} ตัว)`;
+        const avgPct = pnlPctSum / costedCount;
+        valEl.innerHTML = `<span class="text-emerald-500">กำไร ${profitCount}</span> <span class="text-muted text-base font-normal">/</span> <span class="text-rose-500">ขาดทุน ${lossCount}</span>`;
+        pnlEl.className = `font-mono-num privacy-blur font-semibold ${avgPct >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+        pnlEl.textContent = `เฉลี่ย ${avgPct >= 0 ? '+' : ''}${avgPct.toFixed(2)}%`;
       } else {
+        titleEl.textContent = 'USD/THB & ซิงก์ล่าสุด';
         valEl.textContent = fxRatesToThb.USD ? `฿${fxRatesToThb.USD.toFixed(2)}` : '-';
-        document.getElementById('statValueTitle').textContent = 'USD/THB & ซิงก์ล่าสุด';
         pnlEl.className = 'text-muted';
         pnlEl.textContent = 'ซิงก์:';
       }
-      if (hasHoldings) document.getElementById('statValueTitle').textContent = 'มูลค่าพอร์ตรวม (THB)';
     }
 
     function renderAnalyticsCharts() {
       if (!uiConfig.analyticsOpen || typeof Chart === 'undefined') return;
-      const counts = { TH_FUND: 0, INTL_FUND: 0, STOCK: 0, FX: 0 };
-      allItems.forEach(it => { counts[classifyAsset(it)]++; });
+      const counts = {};
+      ASSET_CLASS_ORDER.forEach(k => { counts[k] = 0; });
+      allItems.forEach(it => {
+        const c = classifyAsset(it);
+        counts[c] = (counts[c] || 0) + 1;
+      });
 
-      const labels = ['กองทุนไทย', 'กองทุนนอก/ETF', 'หุ้น / ทองคำ', 'สกุลเงิน (FX)'];
-      const values = [counts.TH_FUND, counts.INTL_FUND, counts.STOCK, counts.FX];
-      const colors = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b'];
-      const keys = ['TH_FUND', 'INTL_FUND', 'STOCK', 'FX'];
+      const activeKeys = ASSET_CLASS_ORDER.filter(k => counts[k] > 0);
+      const chartKeys = activeKeys.length > 0 ? activeKeys : ASSET_CLASS_ORDER.slice(0, 5);
+      const labels = chartKeys.map(k => ASSET_CLASSES[k].label);
+      const values = chartKeys.map(k => counts[k]);
+      const colors = chartKeys.map(k => ASSET_CLASSES[k].color);
 
       // Legend
       const total = Math.max(1, allItems.length);
-      document.getElementById('allocationLegend').innerHTML = labels.map((lb, idx) => {
+      document.getElementById('allocationLegend').innerHTML = chartKeys.map((k, idx) => {
+        const cfg = ASSET_CLASSES[k];
         const pct = Math.round((values[idx] / total) * 100);
         return `
-          <div onclick="setFilter('${keys[idx]}')" class="flex items-center justify-between gap-2 cursor-pointer hover:opacity-80">
-            <span class="inline-flex items-center gap-2 truncate">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[idx]}"></span>
-              <span class="truncate">${lb}</span>
+          <div onclick="setFilter('${k}')" class="flex items-center justify-between gap-2 cursor-pointer hover:opacity-80">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cfg.color}"></span>
+              <span class="truncate">${cfg.icon} ${cfg.label}</span>
             </span>
             <span class="font-mono-num font-semibold shrink-0">${values[idx]} <span class="text-muted font-normal">(${pct}%)</span></span>
           </div>`;
@@ -2224,15 +2445,19 @@
 
         const st = String(item.Status || '').trim().toUpperCase();
         const tm = computeTargetMetrics(item);
+        const pnl = computeItemPnL(item);
         if (statusFilter === 'ACTIVE' && st !== 'ACTIVE') return false;
         if (statusFilter === 'TRIGGERED' && st !== 'TRIGGERED') return false;
         if (statusFilter === 'BREACHING' && !tm.breached && st !== 'TRIGGERED') return false;
         if (statusFilter === 'NEAR' && !tm.isNear && !tm.breached) return false;
+        if (statusFilter === 'PROFIT' && !(pnl.pnlPct !== null && pnl.isProfit)) return false;
+        if (statusFilter === 'LOSS' && !(pnl.pnlPct !== null && !pnl.isProfit)) return false;
 
         if (!searchQuery) return true;
         const meta = assetMetaMap[item.Symbol] || {};
         const cur = inferCurrency(item);
-        const hay = [item.Name, item.Symbol, item.Type, item.ID, cls, cur, meta.amc, meta.exchange, meta.category]
+        const clsLabel = ASSET_CLASSES[cls]?.label || cls;
+        const hay = [item.Name, item.Symbol, item.Type, item.ID, cls, clsLabel, cur, meta.amc, meta.exchange, meta.category]
           .map(v => String(v || '').toLowerCase()).join(' ');
         return hay.includes(searchQuery);
       });
@@ -2242,6 +2467,12 @@
 
       if (sortField === 'PRICE') {
         sorted.sort((a, b) => (getEffectivePrice(a) - getEffectivePrice(b)) * mult);
+      } else if (sortField === 'PNL') {
+        const pnlVal = (x) => {
+          const p = computeItemPnL(x).pnlPct;
+          return p === null ? (mult > 0 ? 999999 : -999999) : p;
+        };
+        sorted.sort((a, b) => (pnlVal(a) - pnlVal(b)) * mult);
       } else if (sortField === 'BUY') {
         sorted.sort((a, b) => (parseNumericPrice(a.BuyTarget) - parseNumericPrice(b.BuyTarget)) * mult);
       } else if (sortField === 'SELL') {
@@ -2254,7 +2485,11 @@
       } else if (sortField === 'NAME') {
         sorted.sort((a, b) => String(a.Name || a.Symbol || '').localeCompare(String(b.Name || b.Symbol || ''), 'th') * mult);
       } else if (sortField === 'TYPE') {
-        sorted.sort((a, b) => classifyAsset(a).localeCompare(classifyAsset(b)) * mult);
+        const rank = (x) => {
+          const idx = ASSET_CLASS_ORDER.indexOf(classifyAsset(x));
+          return idx === -1 ? 99 : idx;
+        };
+        sorted.sort((a, b) => (rank(a) - rank(b)) * mult);
       } else if (sortField === 'STATUS') {
         sorted.sort((a, b) => String(a.Status || '').localeCompare(String(b.Status || '')) * mult);
       }
@@ -2284,16 +2519,8 @@
     }
 
     function getAssetClassBadge(cls) {
-      if (cls === 'TH_FUND') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 text-purple-500 border border-purple-500/20">🇹🇭 กองทุนไทย</span>`;
-      }
-      if (cls === 'INTL_FUND') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-500 border border-sky-500/20">🌍 กองทุนนอก</span>`;
-      }
-      if (cls === 'FX') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-500 border border-amber-500/20">💱 สกุลเงิน</span>`;
-      }
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/20">📈 หุ้น/ทอง</span>`;
+      const cfg = ASSET_CLASSES[cls] || ASSET_CLASSES.INTL_STOCK;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${cfg.badgeCls}">${cfg.icon} ${cfg.label}</span>`;
     }
 
     function renderTargetRangeBar(item) {
@@ -2520,11 +2747,74 @@
       if (sorted.length === 0) {
         const msg = searchQuery
           ? `ไม่พบสินทรัพย์ที่ตรงกับ "${escapeHtml(searchQuery)}"`
-          : 'ไม่มีรายการในเงื่อนไขที่เลือก — กด "ค้นหากองทุน" หรือ "เพิ่มสินทรัพย์" เพื่อเริ่มต้น';
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-muted text-sm">${msg}</td></tr>`;
+          : 'ไม่มีรายการในกลุ่มหรือเงื่อนไขที่เลือก — กด "+ เพิ่มสินทรัพย์" เพื่อเริ่มต้น';
+        tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-muted text-sm">${msg}</td></tr>`;
         cardsEl.innerHTML = `<div class="col-span-full surface border rounded-2xl py-12 text-center text-muted text-sm">${msg}</div>`;
         return;
       }
+
+      const safeJsStr = (s) => escapeHtml(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+
+      const buildPnLTableCell = (item, pnl, curSym, dec, encoded) => {
+        if (!pnl.hasCost) {
+          return `<button type="button" onclick="openEditModal('${encoded}', true)"
+            class="text-[11px] text-muted hover:text-amber-500 border border-dashed rounded-lg px-2.5 py-1 transition cursor-pointer"
+            style="border-color: var(--border-color);">+ ใส่ต้นทุน</button>`;
+        }
+        if (pnl.pnlPct === null) {
+          return `<div class="text-xs font-mono-num text-muted">ทุน ${escapeHtml(curSym)}${formatNumber(pnl.avgCost, dec)}</div>
+            <div class="text-[10px] text-muted">รอราคาล่าสุด</div>`;
+        }
+        const badgeCls = pnl.isProfit
+          ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25'
+          : 'bg-rose-500/15 text-rose-500 border-rose-500/25';
+        const statusTxt = pnl.isProfit ? '▲ กำไร' : '▼ ขาดทุน';
+        const pctStr = `${pnl.pnlPct >= 0 ? '+' : ''}${pnl.pnlPct.toFixed(2)}%`;
+        const amountLine = pnl.hasUnits
+          ? `<div class="text-xs font-mono-num font-semibold mt-0.5 privacy-blur ${pnl.isProfit ? 'text-emerald-500' : 'text-rose-500'}">${formatSignedCurrency(pnl.totalPnL, curSym, dec)}${pnl.cur !== 'THB' ? ` <span class="text-[10px] opacity-80">(${pnl.totalPnLThb >= 0 ? '+' : '-'}฿${Math.round(Math.abs(pnl.totalPnLThb)).toLocaleString()})</span>` : ''}</div>`
+          : `<div class="text-[11px] font-mono-num font-medium mt-0.5 privacy-blur ${pnl.isProfit ? 'text-emerald-500' : 'text-rose-500'}">${formatSignedCurrency(pnl.diffPerUnit, curSym, dec)} / หน่วย</div>`;
+        const costLine = `<div class="text-[10px] font-mono-num text-muted mt-0.5 privacy-blur">ทุน ${escapeHtml(curSym)}${formatNumber(pnl.avgCost, dec)}${pnl.hasUnits ? ` × ${formatNumber(pnl.units, 2)}` : ''}</div>`;
+
+        return `
+          <div class="cursor-pointer inline-flex flex-col items-end" onclick="openEditModal('${encoded}', true)" title="คลิกเพื่อแก้ไขราคาต้นทุน">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold font-mono-num border ${badgeCls}">${statusTxt} ${pctStr}</span>
+            ${amountLine}
+            ${costLine}
+          </div>`;
+      };
+
+      const buildPnLCardStrip = (item, pnl, curSym, dec, encoded) => {
+        if (!pnl.hasCost) {
+          return `<button type="button" onclick="openEditModal('${encoded}', true)"
+            class="w-full text-center text-[11px] text-muted hover:text-amber-500 border border-dashed rounded-xl py-1.5 transition cursor-pointer"
+            style="border-color: var(--border-color);">💰 + ใส่ราคาต้นทุนเพื่อดูกำไร / ขาดทุน</button>`;
+        }
+        if (pnl.pnlPct === null) {
+          return `<div onclick="openEditModal('${encoded}', true)" class="surface-subtle border rounded-xl px-3 py-2 flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-muted">ทุน <strong class="font-mono-num">${escapeHtml(curSym)}${formatNumber(pnl.avgCost, dec)}</strong></span>
+            <span class="text-[11px] text-muted">รอราคาล่าสุด</span>
+          </div>`;
+        }
+        const boxCls = pnl.isProfit
+          ? 'bg-emerald-500/10 border-emerald-500/25'
+          : 'bg-rose-500/10 border-rose-500/25';
+        const txtCls = pnl.isProfit ? 'text-emerald-500' : 'text-rose-500';
+        const pctStr = `${pnl.pnlPct >= 0 ? '+' : ''}${pnl.pnlPct.toFixed(2)}%`;
+        const diffTxt = pnl.hasUnits
+          ? `${formatSignedCurrency(pnl.totalPnL, curSym, dec)}${pnl.cur !== 'THB' ? ` (${pnl.totalPnLThb >= 0 ? '+' : '-'}฿${Math.round(Math.abs(pnl.totalPnLThb)).toLocaleString()})` : ''}`
+          : `${formatSignedCurrency(pnl.diffPerUnit, curSym, dec)}/หน่วย`;
+
+        return `<div onclick="openEditModal('${encoded}', true)" class="border rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs cursor-pointer ${boxCls}">
+          <div class="min-w-0 privacy-blur">
+            <span class="text-[11px] text-muted block">ทุน <strong class="font-mono-num">${escapeHtml(curSym)}${formatNumber(pnl.avgCost, dec)}</strong>${pnl.hasUnits ? ` × ${formatNumber(pnl.units, 2)}` : ''}</span>
+            ${pnl.hasUnits ? `<span class="text-[10px] text-muted font-mono-num">มูลค่า ฿${Math.round(pnl.totalValueThb).toLocaleString()}</span>` : ''}
+          </div>
+          <div class="text-right shrink-0 privacy-blur">
+            <span class="font-bold font-mono-num ${txtCls} block">${pnl.isProfit ? '▲ กำไร' : '▼ ขาดทุน'} ${pctStr}</span>
+            <span class="text-[11px] font-mono-num font-medium ${txtCls}">${diffTxt}</span>
+          </div>
+        </div>`;
+      };
 
       // 1. Render Table Rows
       tbody.innerHTML = sorted.map(item => {
@@ -2535,7 +2825,7 @@
         const price = getEffectivePrice(item);
         const live = liveMarketCache[item.Symbol];
         const meta = assetMetaMap[item.Symbol] || {};
-        const h = holdingsMap[item.ID] || holdingsMap[item.Symbol];
+        const pnl = computeItemPnL(item);
         const encoded = encodeDataAttr(item);
 
         const chgHtml = live && live.changePct !== undefined
@@ -2546,13 +2836,9 @@
           ? `<div class="text-[11px] font-mono-num text-muted">≈ ฿${formatNumber(convertToThb(price, cur), 2)}</div>`
           : (live?.navDate ? `<div class="text-[10px] text-muted">NAV ${escapeHtml(live.navDate)}</div>` : '');
 
-        let holdingSub = '';
-        if (h && Number(h.units) > 0 && price > 0) {
-          const valThb = convertToThb(price * Number(h.units), cur);
-          const costThb = convertToThb(Number(h.avgCost || 0) * Number(h.units), cur);
-          const pnlPct = costThb > 0 ? ((valThb - costThb) / costThb) * 100 : null;
-          holdingSub = `<div class="text-[11px] text-muted mt-0.5 privacy-blur">ถือ ${formatNumber(h.units, 2)} หน่วย • <strong>฿${Math.round(valThb).toLocaleString()}</strong>${pnlPct !== null ? ` <span class="${pnlPct >= 0 ? 'text-emerald-500' : 'text-rose-500'}">(${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</span>` : ''}</div>`;
-        }
+        const holdingSub = (pnl.hasUnits && price > 0)
+          ? `<div class="text-[11px] text-muted mt-0.5 privacy-blur">ถือ ${formatNumber(pnl.units, 2)} หน่วย • มูลค่า <strong>฿${Math.round(pnl.totalValueThb).toLocaleString()}</strong></div>`
+          : '';
 
         const st = String(item.Status || '').trim().toUpperCase();
         const tm = computeTargetMetrics(item);
@@ -2598,6 +2884,9 @@
               <div class="flex items-center justify-end gap-1.5 mt-0.5">${chgHtml}</div>
               ${thbConvHtml}
             </td>
+            <td class="py-3.5 px-3 text-right">
+              ${buildPnLTableCell(item, pnl, curSym, dec, encoded)}
+            </td>
             <td class="py-3.5 px-3 text-center hidden xl:table-cell cursor-pointer" onclick="openDetailDrawer('${encoded}')">
               ${renderSparklineSvg(live?.history)}
             </td>
@@ -2609,9 +2898,9 @@
                   class="surface-subtle border hover:opacity-85 px-2 py-1.5 rounded-lg text-xs font-medium accent-text transition cursor-pointer">📈</button>
                 <button onclick="refreshSingleItemLive('${encoded}')" title="ดึงราคาสดตอนนี้"
                   class="surface-subtle border hover:opacity-85 px-2 py-1.5 rounded-lg text-xs transition cursor-pointer">⚡</button>
-                <button onclick="openEditModal('${encoded}')" title="แก้ไขเป้า & พอร์ตถือครอง"
+                <button onclick="openEditModal('${encoded}')" title="แก้ไขเป้า & ราคาต้นทุน"
                   class="surface-subtle border hover:opacity-85 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">✏️</button>
-                <button onclick="deleteItem('${escapeHtml(item.ID)}', '${escapeHtml(item.Name || item.Symbol)}')" title="ลบรายการ"
+                <button onclick="deleteItem('${safeJsStr(item.ID)}', '${safeJsStr(item.Name || item.Symbol)}')" title="ลบรายการ"
                   class="px-2 py-1.5 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10 transition cursor-pointer">🗑️</button>
               </div>
             </td>
@@ -2626,6 +2915,7 @@
         const dec = getDecimalsForItem(item);
         const price = getEffectivePrice(item);
         const live = liveMarketCache[item.Symbol];
+        const pnl = computeItemPnL(item);
         const encoded = encodeDataAttr(item);
         const st = String(item.Status || '').trim().toUpperCase();
         const tm = computeTargetMetrics(item);
@@ -2648,13 +2938,14 @@
                 ${live && live.changePct !== undefined ? `<span class="text-[11px] font-mono-num font-semibold ${live.changePct >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${live.changePct >= 0 ? '+' : ''}${live.changePct.toFixed(2)}%</span>` : ''}
               </div>
             </div>
+            ${buildPnLCardStrip(item, pnl, curSym, dec, encoded)}
             <div>${renderTargetRangeBar(item)}</div>
             <div class="flex items-center justify-between pt-2 border-t text-xs" style="border-color: var(--border-color);">
               <span class="${cardStatusColor}">${cardStatusText}</span>
               <div class="flex items-center gap-1.5">
                 <button onclick="openDetailDrawer('${encoded}')" class="surface-subtle border px-2.5 py-1 rounded-lg accent-text font-medium cursor-pointer">📈 เจาะลึก</button>
                 <button onclick="openEditModal('${encoded}')" class="surface-subtle border px-2.5 py-1 rounded-lg cursor-pointer">✏️ แก้ไข</button>
-                <button onclick="deleteItem('${escapeHtml(item.ID)}', '${escapeHtml(item.Name || item.Symbol)}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer">🗑️</button>
+                <button onclick="deleteItem('${safeJsStr(item.ID)}', '${safeJsStr(item.Name || item.Symbol)}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer">🗑️</button>
               </div>
             </div>
           </div>`;
@@ -2947,14 +3238,67 @@
     }
 
     // =========================================================================
-    // SMART ADD ASSET MODAL (LIVE AUTOCOMPLETE + TARGET PRESETS)
+    // SMART ADD ASSET MODAL (LIVE AUTOCOMPLETE + TARGET PRESETS + COST P/L)
     // =========================================================================
-    function openAddModal(mode = 'TH_FUND') {
+    let currentEditCostHint = 0;
+
+    function renderModalPnLPreview(elId, price, avgCost, units, cur, dec) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (avgCost <= 0 || price <= 0) {
+        el.classList.add('hidden');
+        return;
+      }
+      const curSym = getCurrencySymbol(cur);
+      const diff = price - avgCost;
+      const pct = (diff / avgCost) * 100;
+      const isProfit = diff >= 0;
+      el.className = `text-xs rounded-lg px-2.5 py-1.5 border font-mono-num flex items-center justify-between gap-2 flex-wrap ${
+        isProfit
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+          : 'bg-rose-500/10 border-rose-500/30 text-rose-500'
+      }`;
+      const label = isProfit ? '🟢 กำไร' : '🔴 ขาดทุน';
+      const pctStr = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+      let rightTxt = `${formatSignedCurrency(diff, curSym, dec)} / หน่วย`;
+      if (units > 0) {
+        const totalDiff = diff * units;
+        const totalDiffThb = convertToThb(price * units, cur) - convertToThb(avgCost * units, cur);
+        rightTxt = `รวม ${formatSignedCurrency(totalDiff, curSym, dec)}` +
+          (cur !== 'THB' ? ` (≈ ${totalDiffThb >= 0 ? '+' : '-'}฿${Math.round(Math.abs(totalDiffThb)).toLocaleString()})` : '');
+      }
+      el.innerHTML = `<span class="font-bold">${label} ${pctStr}</span><span class="font-semibold">${rightTxt}</span>`;
+    }
+
+    function updateAddPnLPreview() {
+      const mode = document.getElementById('addMode').value;
+      const price = parseNumericPrice(document.getElementById('addManualPrice').value);
+      const avgCost = parseNumericPrice(document.getElementById('addAvgCost').value);
+      const units = parseNumericPrice(document.getElementById('addUnits').value);
+      const cur = document.getElementById('addCurrency').value || 'THB';
+      const dec = mode === 'TH_FUND' ? 4 : (mode === 'FX' ? 3 : 2);
+      renderModalPnLPreview('addPnLPreview', price, avgCost, units, cur, dec);
+    }
+
+    function updateEditPnLPreview() {
+      const cls = document.getElementById('editAssetClass').value;
+      const price = parseNumericPrice(document.getElementById('editManualPrice').value) ||
+        parseNumericPrice(document.getElementById('editCurrentPriceRaw').value);
+      const avgCost = parseNumericPrice(document.getElementById('editAvgCost').value);
+      const units = parseNumericPrice(document.getElementById('editUnits').value);
+      const cur = document.getElementById('editCurrency').value || 'THB';
+      const dec = cls === 'TH_FUND' ? 4 : (cls === 'FX' ? 3 : 2);
+      renderModalPnLPreview('editPnLPreview', price, avgCost, units, cur, dec);
+    }
+
+    function openAddModal(mode = 'INTL_STOCK') {
+      const validMode = ASSET_CLASSES[mode] ? mode : 'INTL_STOCK';
       document.getElementById('addForm').reset();
       document.getElementById('addLiveQuoteCard').classList.add('hidden');
       document.getElementById('addAutocompleteBox').classList.add('hidden');
+      document.getElementById('addPnLPreview').classList.add('hidden');
       document.getElementById('addMetaJson').value = '';
-      selectAddMode(mode);
+      selectAddMode(validMode);
       const modal = document.getElementById('addModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2968,9 +3312,10 @@
     }
 
     function selectAddMode(mode) {
-      document.getElementById('addMode').value = mode;
+      const safeMode = ASSET_CLASSES[mode] ? mode : 'INTL_STOCK';
+      document.getElementById('addMode').value = safeMode;
       document.querySelectorAll('.add-mode-btn').forEach(btn => {
-        if (btn.dataset.addMode === mode) {
+        if (btn.dataset.addMode === safeMode) {
           btn.style.backgroundColor = uiConfig.accentColor;
           btn.style.color = '#ffffff';
         } else {
@@ -2979,56 +3324,114 @@
         }
       });
 
+      const symLabel = document.getElementById('addSymbolLabel');
       const symInput = document.getElementById('addSymbol');
+      const nameInput = document.getElementById('addName');
       const hint = document.getElementById('symbolHint');
       const curSel = document.getElementById('addCurrency');
       const priceLabel = document.getElementById('addPriceLabel');
       document.getElementById('addAutocompleteBox').classList.add('hidden');
 
-      if (mode === 'TH_FUND') {
+      if (safeMode === 'INTL_STOCK') {
+        symLabel.textContent = 'ค้นหา / รหัสหุ้นนอก (Symbol)';
+        symInput.placeholder = 'เช่น NASDAQ:NVDA, NASDAQ:AAPL, NYSE:TSM, NASDAQ:TSLA';
+        nameInput.placeholder = 'เช่น NVIDIA, Apple, TSMC, Microsoft';
+        hint.textContent = 'หุ้นสหรัฐฯ ใช้ NASDAQ: หรือ NYSE: นำหน้า (หรือพิมพ์ชื่อหุ้นเพื่อค้นหา)';
+        curSel.value = 'USD';
+        priceLabel.textContent = 'ราคาล่าสุด (ดึงอัตโนมัติจาก Yahoo / GOOGLEFINANCE)';
+      } else if (safeMode === 'TH_STOCK') {
+        symLabel.textContent = 'ค้นหา / รหัสหุ้นไทย (SET / BKK)';
+        symInput.placeholder = 'เช่น BKK:PTT, BKK:PTTGC, BKK:CPALL, BKK:AOT, BKK:ADVANC';
+        nameInput.placeholder = 'เช่น ปตท., ซีพี ออลล์, ท่าอากาศยานไทย';
+        hint.textContent = 'หุ้นไทยใช้ BKK: นำหน้า เช่น BKK:PTT หรือพิมพ์ชื่อย่อเพื่อเลือกจากรายการ';
+        curSel.value = 'THB';
+        priceLabel.textContent = 'ราคาล่าสุด (บาท — ดึงอัตโนมัติจาก Yahoo / GOOGLEFINANCE)';
+      } else if (safeMode === 'INTL_GOLD') {
+        symLabel.textContent = 'ค้นหา / รหัสทองคำนอก (Global Gold)';
+        symInput.placeholder = 'เช่น GC=F, NYSEARCA:GLD, NYSEARCA:IAU';
+        nameInput.placeholder = 'เช่น ทองคำโลก (COMEX), SPDR Gold (GLD)';
+        hint.textContent = 'แนะนำ GC=F (Gold Futures USD/oz) หรือ NYSEARCA:GLD / NYSEARCA:IAU';
+        curSel.value = 'USD';
+        priceLabel.textContent = 'ราคาล่าสุด (USD — กดดึงราคาสดได้ทันที)';
+      } else if (safeMode === 'TH_GOLD') {
+        symLabel.textContent = 'รหัสทองคำไทย (Thai Gold)';
+        symInput.placeholder = 'เช่น BKK:GOLD99, BKK:GOLD96, BKK:GOLD-HSH';
+        nameInput.placeholder = 'เช่น ทองแท่งแม่ทองสุข 99.99%, ทองสมาคมฯ 96.5%';
+        hint.textContent = 'ทองคำไทยแนะนำกรอกราคาล่าสุดเป็นบาทเอง (เช่น 43500 หรือ 3668.50)';
+        curSel.value = 'THB';
+        priceLabel.textContent = 'ราคาทองคำไทยล่าสุด (บาท — กรอกเอง)';
+      } else if (safeMode === 'CRYPTO') {
+        symLabel.textContent = 'ค้นหา / รหัสคริปโต (Crypto)';
+        symInput.placeholder = 'เช่น BTC-USD, ETH-USD, SOL-USD, XRP-USD, BTC-THB';
+        nameInput.placeholder = 'เช่น Bitcoin, Ethereum, Solana';
+        hint.textContent = 'ใช้รูปแบบ เหรียญ-USD เช่น BTC-USD, ETH-USD, SOL-USD (ดึงราคาสดจาก Yahoo ได้)';
+        curSel.value = 'USD';
+        priceLabel.textContent = 'ราคาเหรียญล่าสุด (ดึงราคาสดอัตโนมัติจาก Yahoo)';
+      } else if (safeMode === 'TH_FUND') {
+        symLabel.textContent = 'ค้นหา / รหัสกองทุนรวมไทย (Symbol)';
         symInput.placeholder = 'เช่น K-US500X-A(A), SCBSEMI(A), SCBS&P500, ONE-UGG-RA';
-        hint.textContent = 'พิมพ์ชื่อย่อหรือชื่อกองทุนไทย ระบบจะค้นหาจากกองทุนไทยกว่า 7,500 กองทุนและดึง NAV 4 ตำแหน่งให้อัตโนมัติ';
+        nameInput.placeholder = 'เช่น กองทุนเปิดเค หุ้นยูเอส, กองทุน SCB Semiconductor';
+        hint.textContent = 'พิมพ์ชื่อย่อหรือชื่อกองทุนไทย ระบบจะค้นหาและดึง NAV 4 ตำแหน่งให้อัตโนมัติ';
         curSel.value = 'THB';
         priceLabel.textContent = 'ราคา NAV ล่าสุด (บาท — ดึงอัตโนมัติ 4 ตำแหน่ง)';
-      } else if (mode === 'INTL_FUND') {
-        symInput.placeholder = 'เช่น VOO, QQQ, VWRA.L, CSPX.L, SCHD, VFIAX, 2800.HK';
-        hint.textContent = 'รองรับ US ETF, US Mutual Fund, UCITS ETF (ลอนดอน/ยุโรป), ฮ่องกง, ญี่ปุ่น — พิมพ์ค้นหาได้เลย';
+      } else if (safeMode === 'INTL_FUND') {
+        symLabel.textContent = 'ค้นหา / รหัสกองทุนนอก / ETF (Symbol)';
+        symInput.placeholder = 'เช่น VOO, QQQ, VWRA.L, CSPX.L, SCHD, 2800.HK';
+        nameInput.placeholder = 'เช่น Vanguard S&P 500 ETF, Invesco QQQ';
+        hint.textContent = 'รองรับ US ETF, UCITS ETF (ลอนดอน/ยุโรป), ฮ่องกง, ญี่ปุ่น — พิมพ์ค้นหาได้เลย';
         curSel.value = 'USD';
         priceLabel.textContent = 'ราคาล่าสุด (ดึงอัตโนมัติจาก Yahoo Finance Global)';
-      } else if (mode === 'FX') {
+      } else if (safeMode === 'FX') {
+        symLabel.textContent = 'รหัสคู่สกุลเงิน (FX)';
         symInput.placeholder = 'เช่น CURRENCY:USDTHB, CURRENCY:EURTHB, CURRENCY:JPYTHB';
+        nameInput.placeholder = 'เช่น เงินบาท (USD/THB), เงินเยน (JPY/THB)';
         hint.textContent = 'ใช้รูปแบบ CURRENCY:ตามด้วยคู่เงิน เช่น CURRENCY:USDTHB';
         curSel.value = 'THB';
         priceLabel.textContent = 'อัตราแลกเปลี่ยนล่าสุด (ดึงอัตโนมัติในชีต)';
-      } else {
-        symInput.placeholder = 'เช่น NASDAQ:NVDA, NYSE:TSM, BKK:CPALL, BKK:PTT';
-        hint.textContent = 'หุ้นสหรัฐฯ ใช้ NASDAQ: หรือ NYSE: นำหน้า | หุ้นไทยใช้ BKK: นำหน้า';
-        curSel.value = 'USD';
-        priceLabel.textContent = 'ราคาล่าสุด (ระบบชีตใช้ GOOGLEFINANCE อัตโนมัติ)';
       }
+      updateAddPnLPreview();
     }
 
     function onAddSymbolInput(val) {
       clearTimeout(addSearchTimer);
       const q = String(val || '').trim();
+      const ql = q.toLowerCase();
       const box = document.getElementById('addAutocompleteBox');
       const mode = document.getElementById('addMode').value;
 
-      if (q.length < 2) {
+      if (q.length < 1) {
         box.classList.add('hidden');
         return;
       }
 
       if (mode === 'FX') {
         const fxPresets = [
-          { symbol: 'CURRENCY:USDTHB', name: 'ดอลลาร์สหรัฐ / บาท (USD/THB)' },
-          { symbol: 'CURRENCY:EURTHB', name: 'ยูโร / บาท (EUR/THB)' },
-          { symbol: 'CURRENCY:GBPTHB', name: 'ปอนด์อังกฤษ / บาท (GBP/THB)' },
-          { symbol: 'CURRENCY:JPYTHB', name: 'เยนญี่ปุ่น / บาท (JPY/THB)' },
-          { symbol: 'CURRENCY:SGDTHB', name: 'ดอลลาร์สิงคโปร์ / บาท (SGD/THB)' },
-          { symbol: 'CURRENCY:HKDTHB', name: 'ดอลลาร์ฮ่องกง / บาท (HKD/THB)' }
-        ].filter(x => x.symbol.toLowerCase().includes(q.toLowerCase()) || x.name.toLowerCase().includes(q.toLowerCase()));
-        renderAddAutocomplete(fxPresets.map(x => ({ sym: x.symbol, name: x.name, sub: 'FX' })));
+          { sym: 'CURRENCY:USDTHB', name: 'ดอลลาร์สหรัฐ / บาท (USD/THB)', sub: 'FX' },
+          { sym: 'CURRENCY:EURTHB', name: 'ยูโร / บาท (EUR/THB)', sub: 'FX' },
+          { sym: 'CURRENCY:GBPTHB', name: 'ปอนด์อังกฤษ / บาท (GBP/THB)', sub: 'FX' },
+          { sym: 'CURRENCY:JPYTHB', name: 'เยนญี่ปุ่น / บาท (JPY/THB)', sub: 'FX' },
+          { sym: 'CURRENCY:SGDTHB', name: 'ดอลลาร์สิงคโปร์ / บาท (SGD/THB)', sub: 'FX' },
+          { sym: 'CURRENCY:HKDTHB', name: 'ดอลลาร์ฮ่องกง / บาท (HKD/THB)', sub: 'FX' }
+        ].filter(x => x.sym.toLowerCase().includes(ql) || x.name.toLowerCase().includes(ql));
+        renderAddAutocomplete(fxPresets);
+        return;
+      }
+
+      if (mode === 'TH_GOLD') {
+        const matches = (ASSET_PRESETS.TH_GOLD || []).filter(x =>
+          x.sym.toLowerCase().includes(ql) || x.name.toLowerCase().includes(ql)
+        );
+        renderAddAutocomplete(matches);
+        return;
+      }
+
+      // Immediate preset suggestions for INTL_GOLD, CRYPTO, TH_STOCK
+      const localPresets = (ASSET_PRESETS[mode] || []).filter(x =>
+        x.sym.toLowerCase().includes(ql) || x.name.toLowerCase().includes(ql)
+      );
+      if (localPresets.length > 0) renderAddAutocomplete(localPresets);
+      if (q.length < 2) {
+        if (localPresets.length === 0) box.classList.add('hidden');
         return;
       }
 
@@ -3041,9 +3444,37 @@
           } else if (mode === 'INTL_FUND') {
             const res = await apiSearchIntlAssets(q, 'FUND');
             rows = (res.data || []).map(r => ({ sym: r.symbol, name: r.name, sub: `${r.quoteType || 'ETF'} • ${r.exchange || ''}` }));
+          } else if (mode === 'TH_STOCK') {
+            const searchQ = q.replace(/^(BKK|SET):/i, '');
+            const res = await apiSearchIntlAssets(searchQ, 'ALL');
+            const bkRows = (res.data || [])
+              .filter(r => /\.BK$/i.test(r.symbol) || /Bangkok|SET|Thailand/i.test(r.exchange || ''))
+              .map(r => ({ sym: 'BKK:' + r.symbol.replace(/\.BK$/i, ''), name: r.name, sub: 'SET • THB' }));
+            const seen = new Set(localPresets.map(p => p.sym.toUpperCase()));
+            rows = [...localPresets, ...bkRows.filter(r => !seen.has(r.sym.toUpperCase()))];
+          } else if (mode === 'CRYPTO') {
+            const res = await apiSearchIntlAssets(q, 'ALL');
+            const cRows = (res.data || [])
+              .filter(r => String(r.quoteType || '').toUpperCase() === 'CRYPTOCURRENCY' || /-(USD|USDT|THB)$/i.test(r.symbol))
+              .map(r => ({ sym: r.symbol, name: r.name, sub: 'Crypto' }));
+            const seen = new Set(localPresets.map(p => p.sym.toUpperCase()));
+            rows = [...localPresets, ...cRows.filter(r => !seen.has(r.sym.toUpperCase()))];
+          } else if (mode === 'INTL_GOLD') {
+            const res = await apiSearchIntlAssets(q, 'ALL');
+            const gRows = (res.data || []).slice(0, 8).map(r => ({ sym: r.symbol, name: r.name, sub: `${r.quoteType || ''} • ${r.exchange || ''}` }));
+            const seen = new Set(localPresets.map(p => p.sym.toUpperCase()));
+            rows = [...localPresets, ...gRows.filter(r => !seen.has(r.sym.toUpperCase()))];
           } else {
             const res = await apiSearchIntlAssets(q, 'STOCK');
-            rows = (res.data || []).map(r => ({ sym: r.symbol, name: r.name, sub: `${r.quoteType || 'STOCK'} • ${r.exchange || ''}` }));
+            rows = (res.data || []).map(r => {
+              let symOut = r.symbol;
+              const ex = String(r.exchange || '').toUpperCase();
+              if (!symOut.includes(':') && !symOut.includes('.')) {
+                if (ex.includes('NASDAQ')) symOut = 'NASDAQ:' + symOut;
+                else if (ex === 'NYSE' || ex.includes('NEW YORK')) symOut = 'NYSE:' + symOut;
+              }
+              return { sym: symOut, name: r.name, sub: `${r.quoteType || 'STOCK'} • ${r.exchange || ''}` };
+            });
           }
           renderAddAutocomplete(rows);
         } catch (e) {}
@@ -3072,16 +3503,29 @@
 
     async function pickAddAutocomplete(encoded) {
       const r = JSON.parse(decodeURIComponent(encoded));
+      const mode = document.getElementById('addMode').value;
       document.getElementById('addAutocompleteBox').classList.add('hidden');
       document.getElementById('addSymbol').value = r.sym;
       document.getElementById('addName').value = r.name || r.sym;
+      if (/-THB$/i.test(r.sym) || mode === 'TH_GOLD' || mode === 'TH_STOCK' || mode === 'TH_FUND') {
+        document.getElementById('addCurrency').value = 'THB';
+      }
+      if (mode === 'TH_GOLD') {
+        document.getElementById('addManualPrice').focus();
+        return;
+      }
       await fetchAddLiveQuote(r.fundId || '');
     }
 
     async function fetchAddLiveQuote(optionalFundId = '') {
       const mode = document.getElementById('addMode').value;
       const sym = document.getElementById('addSymbol').value.trim();
-      if (!sym) { showToast('กรุณาพิมพ์สัญลักษณ์หรือรหัสกองทุนก่อน', 'info'); return; }
+      if (!sym) { showToast('กรุณาพิมพ์สัญลักษณ์หรือรหัสสินทรัพย์ก่อน', 'info'); return; }
+      if (mode === 'TH_GOLD') {
+        showToast('ทองคำไทยกรอกราคาล่าสุด (บาท) ด้วยตนเองได้เลยครับ', 'info');
+        document.getElementById('addManualPrice').focus();
+        return;
+      }
 
       const btn = document.getElementById('btnFetchAddQuote');
       btn.disabled = true;
@@ -3093,7 +3537,7 @@
           : await apiGetIntlQuote(sym, '1M');
 
         if (q && q.status === 'success' && q.price > 0) {
-          const dec = mode === 'TH_FUND' ? 4 : (mode === 'FX' ? 3 : 2);
+          const dec = mode === 'TH_FUND' ? 4 : (mode === 'FX' ? 3 : (mode === 'CRYPTO' && q.price < 1 ? 4 : 2));
           document.getElementById('addManualPrice').value = Number(q.price).toFixed(dec);
           if (q.currency) document.getElementById('addCurrency').value = q.currency;
           if (!document.getElementById('addName').value.trim() && q.name) {
@@ -3110,7 +3554,7 @@
           const fs = q.factsheet || {};
           document.getElementById('addMetaJson').value = JSON.stringify({
             assetClass: mode,
-            currency: q.currency || (mode === 'TH_FUND' ? 'THB' : 'USD'),
+            currency: q.currency || (mode === 'TH_FUND' || mode === 'TH_STOCK' || mode === 'TH_GOLD' ? 'THB' : 'USD'),
             fundId: q.fund_id || '',
             amc: fs.amc || '',
             exchange: q.exchange || '',
@@ -3135,9 +3579,10 @@
           document.getElementById('addQuoteExtra').innerHTML = extra.join('');
 
           liveMarketCache[sym] = q;
+          updateAddPnLPreview();
           showToast(`ดึงราคาสด ${q.symbol || sym} สำเร็จ`, 'success');
         } else {
-          showToast(q?.message || 'ไม่พบราคาสด — สามารถกรอก NAV/ราคาเองได้', 'info');
+          showToast(q?.message || 'ไม่พบราคาสด — สามารถกรอกราคาเองได้', 'info');
         }
       } catch (e) {
         showToast('ดึงราคาสดไม่สำเร็จ: ' + e.message, 'error');
@@ -3156,7 +3601,7 @@
         return;
       }
       const mode = prefix === 'add' ? document.getElementById('addMode').value : document.getElementById('editAssetClass').value;
-      const dec = mode === 'TH_FUND' ? 4 : 2;
+      const dec = mode === 'TH_FUND' ? 4 : (mode === 'FX' ? 3 : 2);
       const targetVal = (priceInput * (1 + pctDelta)).toFixed(dec);
       document.getElementById(prefix + (side === 'buy' ? 'BuyTarget' : 'SellTarget')).value = targetVal;
     }
@@ -3177,10 +3622,8 @@
       const units = Number(document.getElementById('addUnits').value || 0);
       const avgCost = Number(document.getElementById('addAvgCost').value || 0);
 
-      // Backward-compatible Sheet Type:
-      // Legacy Apps Script handles 'FUND' cleanly with manualPrice without overwriting with broken GOOGLEFINANCE.
-      // Upgraded Apps Script v2 handles 'TH_FUND' / 'INTL_FUND' / 'FUND' natively!
-      let sheetType = 'STOCK';
+      // Save specific asset class directly into Google Sheet column C (Type)
+      let sheetType = mode;
       if (mode === 'TH_FUND') sheetType = cloudSupportsFunds ? 'TH_FUND' : 'FUND';
       else if (mode === 'INTL_FUND') sheetType = cloudSupportsFunds ? 'INTL_FUND' : 'FUND';
       else if (mode === 'FX') sheetType = 'สกุลเงิน';
@@ -3197,9 +3640,32 @@
         const res = await fetch(getApiUrl(), { method: 'POST', body: JSON.stringify(payload) });
         const json = await res.json();
         if (json.status === 'success') {
-          if (units > 0) {
-            holdingsMap[json.id || symbol] = { units, avgCost };
+          if (units > 0 || avgCost > 0) {
+            holdingsMap[json.id || symbol] = { units: units > 0 ? units : 0, avgCost: avgCost > 0 ? avgCost : 0 };
             saveJsonStorage(HOLDINGS_STORAGE_KEY, holdingsMap);
+          }
+          // Ensure manual price is saved in Sheet for Thai Gold / Global Gold / Crypto when Apps Script writes GOOGLEFINANCE formula
+          const numPrice = parseNumericPrice(manualPrice);
+          const needsForcePrice = numPrice > 0 && json.id && (
+            mode === 'TH_GOLD' ||
+            (mode === 'INTL_GOLD' && !/^(NYSEARCA|NASDAQ|NYSE):/i.test(symbol)) ||
+            (mode === 'CRYPTO' && !/^CURRENCY:/i.test(symbol))
+          );
+          if (needsForcePrice) {
+            try {
+              await fetch(getApiUrl(), {
+                method: 'POST',
+                body: JSON.stringify({
+                  action: 'update',
+                  id: json.id,
+                  manualPrice: numPrice,
+                  forcePrice: true,
+                  buyTarget,
+                  sellTarget,
+                  resetStatus: false
+                })
+              });
+            } catch (_) {}
           }
           closeAddModal();
           showToast(`เพิ่ม "${name}" เรียบร้อยแล้ว`, 'success');
@@ -3219,7 +3685,35 @@
     // =========================================================================
     // EDIT & DELETE ITEM
     // =========================================================================
-    function openEditModal(encodedItem) {
+    function isManualPriceAssetClass(cls, sym, rawType) {
+      return cls === 'TH_FUND' || cls === 'INTL_FUND' || cls === 'TH_GOLD' || cls === 'INTL_GOLD' || cls === 'CRYPTO' ||
+        /GOLD99|GOLD96|GOLD-HSH/i.test(String(sym || '')) || String(rawType || '').toUpperCase() === 'FUND';
+    }
+
+    function onEditAssetClassChange() {
+      const cls = document.getElementById('editAssetClass').value;
+      const sym = document.getElementById('editSymbol').value;
+      const rawType = document.getElementById('editType').value;
+      const navGroup = document.getElementById('editManualPriceGroup');
+      const showManual = isManualPriceAssetClass(cls, sym, rawType);
+      navGroup.classList.toggle('hidden', !showManual);
+      if (cls === 'TH_STOCK' || cls === 'TH_GOLD' || cls === 'TH_FUND') {
+        document.getElementById('editCurrency').value = 'THB';
+      } else if (cls === 'INTL_STOCK' || cls === 'INTL_GOLD' || cls === 'INTL_FUND' || cls === 'CRYPTO') {
+        if (!/-THB$/i.test(sym)) document.getElementById('editCurrency').value = 'USD';
+      }
+      updateEditPnLPreview();
+    }
+
+    function applyCostHintFromName() {
+      if (currentEditCostHint > 0) {
+        document.getElementById('editAvgCost').value = currentEditCostHint;
+        document.getElementById('editCostFromNameBtn').classList.add('hidden');
+        updateEditPnLPreview();
+      }
+    }
+
+    function openEditModal(encodedItem, focusCost = false) {
       const item = JSON.parse(decodeURIComponent(encodedItem));
       const cls = classifyAsset(item);
       const cur = inferCurrency(item);
@@ -3227,7 +3721,7 @@
       const curPrice = getEffectivePrice(item);
       const buyVal = parseNumericPrice(item.BuyTarget);
       const sellVal = parseNumericPrice(item.SellTarget);
-      const h = holdingsMap[item.ID] || holdingsMap[item.Symbol] || {};
+      const h = getItemHolding(item) || {};
 
       document.getElementById('editId').value = item.ID;
       document.getElementById('editSymbol').value = item.Symbol;
@@ -3239,17 +3733,35 @@
       document.getElementById('editSubtitle').textContent = `ราคาล่าสุด: ${curPrice > 0 ? formatNumber(curPrice, dec) + ' ' + cur : 'รอราคา'}`;
       document.getElementById('editBuyTarget').value = buyVal > 0 ? buyVal.toFixed(dec) : 0;
       document.getElementById('editSellTarget').value = sellVal > 0 ? sellVal.toFixed(dec) : 0;
-      document.getElementById('editUnits').value = h.units || '';
-      document.getElementById('editAvgCost').value = h.avgCost || '';
+      document.getElementById('editUnits').value = h.units > 0 ? h.units : '';
+      document.getElementById('editAvgCost').value = h.avgCost > 0 ? h.avgCost : '';
+
+      const hintBtn = document.getElementById('editCostFromNameBtn');
+      currentEditCostHint = extractCostHintFromName(item.Name);
+      if (currentEditCostHint > 0 && !(h.avgCost > 0)) {
+        hintBtn.textContent = `ใช้ต้นทุนจากชื่อ: ${currentEditCostHint}`;
+        hintBtn.classList.remove('hidden');
+      } else {
+        hintBtn.classList.add('hidden');
+      }
 
       const navGroup = document.getElementById('editManualPriceGroup');
-      const isFundOrManual = cls === 'TH_FUND' || cls === 'INTL_FUND' || /GOLD99/i.test(item.Symbol) || String(item.Type).toUpperCase() === 'FUND';
+      const isFundOrManual = isManualPriceAssetClass(cls, item.Symbol, item.Type);
       navGroup.classList.toggle('hidden', !isFundOrManual);
       document.getElementById('editManualPrice').value = (isFundOrManual && curPrice > 0) ? curPrice.toFixed(dec) : '';
+
+      updateEditPnLPreview();
 
       const modal = document.getElementById('editModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (focusCost) {
+        setTimeout(() => {
+          const el = document.getElementById('editAvgCost');
+          el.focus();
+          el.select();
+        }, 80);
+      }
     }
 
     function closeEditModal() {
@@ -3261,18 +3773,24 @@
     async function fetchEditLivePrice() {
       const sym = document.getElementById('editSymbol').value;
       const cls = document.getElementById('editAssetClass').value;
+      if (cls === 'TH_GOLD') {
+        showToast('ทองคำไทยกรอกราคาล่าสุด (บาท) ด้วยตนเองได้เลยครับ', 'info');
+        document.getElementById('editManualPrice').focus();
+        return;
+      }
       const btn = document.getElementById('btnFetchEditPrice');
       btn.disabled = true;
       btn.textContent = 'กำลังดึง...';
       try {
         const q = cls === 'TH_FUND' ? await apiGetThaiFundQuote(sym, '1M', false) : await apiGetIntlQuote(sym, '1M');
         if (q && q.status === 'success' && q.price > 0) {
-          const dec = cls === 'TH_FUND' ? 4 : 2;
+          const dec = cls === 'TH_FUND' ? 4 : (cls === 'FX' ? 3 : 2);
           document.getElementById('editManualPrice').value = Number(q.price).toFixed(dec);
           document.getElementById('editCurrentPriceRaw').value = q.price;
           if (q.currency) document.getElementById('editCurrency').value = q.currency;
           document.getElementById('editSubtitle').textContent = `ราคาสดล่าสุด: ${formatNumber(q.price, dec)} ${q.currency || ''}`;
           liveMarketCache[sym] = q;
+          updateEditPnLPreview();
           showToast('ดึงราคาสดเรียบร้อยแล้ว', 'success');
         } else {
           showToast(q?.message || 'ดึงราคาสดไม่สำเร็จ', 'info');
@@ -3291,22 +3809,31 @@
 
       const id = document.getElementById('editId').value;
       const sym = document.getElementById('editSymbol').value;
+      const rawType = document.getElementById('editType').value;
       const assetClass = document.getElementById('editAssetClass').value;
       const currency = document.getElementById('editCurrency').value;
       const units = Number(document.getElementById('editUnits').value || 0);
       const avgCost = Number(document.getElementById('editAvgCost').value || 0);
+      const manualPriceVal = document.getElementById('editManualPrice').value;
 
       assetMetaMap[sym] = { ...(assetMetaMap[sym] || {}), assetClass, currency };
       saveJsonStorage(META_STORAGE_KEY, assetMetaMap);
 
-      if (units > 0) holdingsMap[id] = { units, avgCost };
-      else delete holdingsMap[id];
+      if (units > 0 || avgCost > 0) {
+        holdingsMap[id] = { units: units > 0 ? units : 0, avgCost: avgCost > 0 ? avgCost : 0 };
+      } else {
+        delete holdingsMap[id];
+        delete holdingsMap[sym];
+      }
       saveJsonStorage(HOLDINGS_STORAGE_KEY, holdingsMap);
 
+      const forcePrice = parseNumericPrice(manualPriceVal) > 0 && isManualPriceAssetClass(assetClass, sym, rawType);
       const payload = {
         action: 'update',
         id,
-        manualPrice: document.getElementById('editManualPrice').value,
+        type: assetClass,
+        manualPrice: manualPriceVal,
+        forcePrice,
         buyTarget: document.getElementById('editBuyTarget').value,
         sellTarget: document.getElementById('editSellTarget').value
       };
@@ -3316,6 +3843,7 @@
           const t = allItems.find(x => x.ID === id);
           if (t) {
             if (payload.manualPrice) t.CurrentPrice = Number(payload.manualPrice);
+            t.Type = assetClass;
             t.BuyTarget = Number(payload.buyTarget);
             t.SellTarget = Number(payload.sellTarget);
             t.Status = 'ACTIVE';
@@ -3329,8 +3857,9 @@
         const json = await res.json();
         if (json.status === 'success') {
           closeEditModal();
-          showToast('อัปเดตเป้าหมายและรีเซ็ตสถานะเตือนแล้ว', 'success');
+          showToast('อัปเดตเป้าหมาย ต้นทุน และรีเซ็ตสถานะเตือนแล้ว', 'success');
           await loadWatchlist(false);
+          if (marketEngineMode !== 'STANDALONE') enrichAllWatchlistQuotes();
         } else {
           showToast('อัปเดตไม่สำเร็จ: ' + (json.message || ''), 'error');
         }
@@ -3426,6 +3955,36 @@
       else if (tm.breachedSell) distText = '🎯 ราคาแตะ/สูงกว่าเป้าขายแล้ว';
       else if (tm.nearestSide) distText = `ใกล้เป้า${tm.nearestSide === 'BUY' ? 'ซื้อ' : 'ขาย'}อีก ${tm.nearestPct.toFixed(2)}%`;
       document.getElementById('dtDistSummary').textContent = distText;
+
+      // Cost & Profit/Loss Card
+      const pnlCard = document.getElementById('dtPnLCard');
+      if (pnlCard) {
+        const pnl = computeItemPnL(item, price);
+        const curSym = getCurrencySymbol(cur);
+        if (pnl.hasCost && pnl.pnlPct !== null) {
+          const isP = pnl.isProfit;
+          pnlCard.className = `border rounded-xl p-3.5 ${isP ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'}`;
+          const txtCls = isP ? 'text-emerald-500' : 'text-rose-500';
+          const pctStr = `${pnl.pnlPct >= 0 ? '+' : ''}${pnl.pnlPct.toFixed(2)}%`;
+          pnlCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <p class="text-[11px] text-muted">💰 สถานะเทียบราคาต้นทุน</p>
+                <p class="text-base sm:text-lg font-bold font-mono-num ${txtCls} mt-0.5">${isP ? '🟢 กำไร' : '🔴 ขาดทุน'} ${pctStr} <span class="text-xs font-semibold">(${formatSignedCurrency(pnl.diffPerUnit, curSym, dec)} / หน่วย)</span></p>
+              </div>
+              <button type="button" onclick="editCurrentDetailItem(true)" class="surface border px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer hover:opacity-85">✏️ แก้ต้นทุน</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t text-xs font-mono-num privacy-blur" style="border-color: var(--border-color);">
+              <div><span class="text-[10px] text-muted block font-sans">ราคาต้นทุนต่อหน่วย</span><strong>${escapeHtml(curSym)}${formatNumber(pnl.avgCost, dec)}</strong></div>
+              ${pnl.hasUnits ? `<div><span class="text-[10px] text-muted block font-sans">จำนวนหน่วย / มูลค่า</span><strong>${formatNumber(pnl.units, 2)} (฿${Math.round(pnl.totalValueThb).toLocaleString()})</strong></div>` : `<div><span class="text-[10px] text-muted block font-sans">ราคาล่าสุด</span><strong>${escapeHtml(curSym)}${formatNumber(price, dec)}</strong></div>`}
+              ${pnl.hasUnits ? `<div><span class="text-[10px] text-muted block font-sans">กำไร/ขาดทุนรวม</span><strong class="${txtCls}">${formatSignedCurrency(pnl.totalPnL, curSym, dec)}${cur !== 'THB' ? ` (${pnl.totalPnLThb >= 0 ? '+' : '-'}฿${Math.round(Math.abs(pnl.totalPnLThb)).toLocaleString()})` : ''}</strong></div>` : ''}
+            </div>`;
+        } else {
+          pnlCard.className = 'surface-subtle border border-dashed rounded-xl p-3 flex items-center justify-between gap-2 text-xs';
+          pnlCard.innerHTML = `<span class="text-muted">💰 ยังไม่ได้ใส่ราคาต้นทุนสำหรับสินทรัพย์นี้</span>
+            <button type="button" onclick="editCurrentDetailItem(true)" class="surface border px-2.5 py-1 rounded-lg text-xs font-semibold accent-text cursor-pointer">+ ใส่ราคาต้นทุน</button>`;
+        }
+      }
     }
 
     async function changeDetailRange(range) {
@@ -3608,6 +4167,19 @@
           fill: false
         });
       }
+      const holding = getItemHolding(item);
+      const costVal = holding ? parseNumericPrice(holding.avgCost) : 0;
+      if (costVal > 0) {
+        datasets.push({
+          label: `ต้นทุน (${costVal})`,
+          data: labels.map(() => costVal),
+          borderColor: '#f59e0b',
+          borderWidth: 1.8,
+          borderDash: [3, 3],
+          pointRadius: 0,
+          fill: false
+        });
+      }
 
       detailChartInst = new Chart(ctx, {
         type: 'line',
@@ -3640,6 +4212,7 @@
             action: 'update',
             id: currentDetailItem.ID,
             manualPrice: rounded,
+            forcePrice: true,
             buyTarget: parseNumericPrice(currentDetailItem.BuyTarget),
             sellTarget: parseNumericPrice(currentDetailItem.SellTarget),
             resetStatus: false
@@ -3657,11 +4230,11 @@
       }
     }
 
-    function editCurrentDetailItem() {
+    function editCurrentDetailItem(focusCost = false) {
       if (!currentDetailItem) return;
       const enc = encodeDataAttr(currentDetailItem);
       closeDetailDrawer();
-      openEditModal(enc);
+      openEditModal(enc, focusCost);
     }
 
     // =========================================================================
@@ -3784,15 +4357,17 @@
         '      let priceCellValue = manualPrice;',
         '      const typeUpper = rawType.toUpperCase();',
         '',
-        "      if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF'].indexOf(typeUpper) !== -1) {",
+        "      if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF', 'TH_GOLD', 'INTL_GOLD', 'CRYPTO'].indexOf(typeUpper) !== -1) {",
         '        if (manualPrice > 0) {',
         '          priceCellValue = manualPrice;',
-        '        } else {',
+        "        } else if (typeUpper !== 'TH_GOLD') {",
         '          const fetched = fetchAutoPriceForFund_(symbol, typeUpper);',
         '          priceCellValue = fetched > 0 ? fetched : 0;',
+        '        } else {',
+        '          priceCellValue = 0;',
         '        }',
         '      } else {',
-        '        if (manualPrice > 0 && /GOLD99/i.test(symbol)) {',
+        '        if (manualPrice > 0 && /GOLD99|GOLD96|GOLD-HSH/i.test(symbol)) {',
         '          priceCellValue = manualPrice;',
         '        } else {',
         '          priceCellValue = \'=IFERROR(GOOGLEFINANCE("\' + symbol.replace(/"/g, \'\') + \'"), 0)\';',
@@ -3806,10 +4381,11 @@
         "      const id = String(body.id || '').trim();",
         '      const rowIndex = findRowById_(sheet, id);',
         "      if (rowIndex < 2) return jsonOutput({ status: 'error', message: 'ไม่พบ ID: ' + id });",
+        "      if (body.type !== undefined && String(body.type).trim() !== '') sheet.getRange(rowIndex, 3).setValue(String(body.type).trim());",
         "      const currentType = String(sheet.getRange(rowIndex, 3).getValue() || '').trim().toUpperCase();",
         "      if (body.name !== undefined && String(body.name).trim() !== '') sheet.getRange(rowIndex, 4).setValue(String(body.name).trim());",
         "      if (body.manualPrice !== undefined && String(body.manualPrice).trim() !== '' && Number(body.manualPrice) > 0) {",
-        "        if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF'].indexOf(currentType) !== -1 || body.forcePrice === true) {",
+        "        if (['FUND', 'TH_FUND', 'INTL_FUND', 'ETF', 'TH_GOLD', 'INTL_GOLD', 'CRYPTO'].indexOf(currentType) !== -1 || body.forcePrice === true) {",
         '          sheet.getRange(rowIndex, 5).setValue(Number(body.manualPrice));',
         '        }',
         '      }',
@@ -4260,22 +4836,27 @@
         const cls = classifyAsset(it);
         const cur = inferCurrency(it);
         const price = getEffectivePrice(it);
-        const h = holdingsMap[it.ID] || holdingsMap[it.Symbol] || {};
+        const pnl = computeItemPnL(it);
         return {
           ID: it.ID,
           Symbol: it.Symbol,
           Type: it.Type,
           AssetClass: cls,
+          AssetGroup: ASSET_CLASSES[cls]?.label || cls,
           Currency: cur,
           Name: it.Name,
           CurrentPrice: price,
           PriceTHB: Number(convertToThb(price, cur).toFixed(2)),
+          AvgCost: pnl.avgCost || 0,
+          Units: pnl.units || 0,
+          ProfitStatus: pnl.pnlPct === null ? '-' : (pnl.isProfit ? 'กำไร' : 'ขาดทุน'),
+          PnLPerUnit: pnl.diffPerUnit !== null ? Number(pnl.diffPerUnit.toFixed(4)) : '',
+          PnLPct: pnl.pnlPct !== null ? Number(pnl.pnlPct.toFixed(2)) : '',
+          TotalPnLTHB: pnl.totalPnLThb !== null ? Number(pnl.totalPnLThb.toFixed(2)) : '',
           BuyTarget: parseNumericPrice(it.BuyTarget),
           SellTarget: parseNumericPrice(it.SellTarget),
           Status: it.Status,
-          LastAlert: it.LastAlert || '',
-          Units: h.units || 0,
-          AvgCost: h.avgCost || 0
+          LastAlert: it.LastAlert || ''
         };
       });
     }
