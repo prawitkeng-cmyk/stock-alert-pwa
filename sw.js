@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portfolio-pro-v1';
+const CACHE_NAME = 'portfolio-pro-v2';
 const APP_SHELL = [
   './',
   './index.html',

@@ -788,7 +788,7 @@
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
             <label class="block text-xs font-medium text-purple-500 mb-1" id="addPriceLabel">ราคา / NAV ล่าสุด (ดึงอัตโนมัติ หรือกรอกเอง)</label>
-            <input type="number" step="0.0001" id="addManualPrice" placeholder="เช่น 14.9341"
+            <input type="number" step="any" id="addManualPrice" placeholder="เช่น 14.9341"
               class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
           </div>
           <div>
@@ -810,7 +810,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-emerald-500 mb-1">เป้าซื้อ (Buy Target)</label>
-              <input type="number" step="0.0001" id="addBuyTarget" value="0"
+              <input type="number" step="any" id="addBuyTarget" value="0"
                 class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
               <div class="flex gap-1 mt-1">
                 <button type="button" onclick="applyQuickTarget('add','buy',-0.03)" class="text-[10px] px-1.5 py-0.5 rounded surface-subtle border text-emerald-600 cursor-pointer">-3%</button>
@@ -820,7 +820,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-rose-500 mb-1">เป้าขาย (Sell Target)</label>
-              <input type="number" step="0.0001" id="addSellTarget" value="0"
+              <input type="number" step="any" id="addSellTarget" value="0"
                 class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
               <div class="flex gap-1 mt-1">
                 <button type="button" onclick="applyQuickTarget('add','sell',0.10)" class="text-[10px] px-1.5 py-0.5 rounded surface-subtle border text-rose-500 cursor-pointer">+10%</button>
@@ -837,11 +837,11 @@
           <div class="grid grid-cols-2 gap-3 mt-3">
             <div>
               <label class="block text-[11px] text-muted mb-1">จำนวนหน่วย / หุ้น (Units)</label>
-              <input type="number" step="0.0001" id="addUnits" placeholder="0" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
+              <input type="number" step="any" id="addUnits" placeholder="0" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
             </div>
             <div>
               <label class="block text-[11px] text-muted mb-1">ต้นทุนเฉลี่ย (Avg Cost)</label>
-              <input type="number" step="0.0001" id="addAvgCost" placeholder="0" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
+              <input type="number" step="any" id="addAvgCost" placeholder="0" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
             </div>
           </div>
         </details>
@@ -904,7 +904,7 @@
 
         <div id="editManualPriceGroup">
           <label class="block text-xs font-medium text-purple-500 mb-1">อัปเดตราคา / NAV ล่าสุด</label>
-          <input type="number" step="0.0001" id="editManualPrice" placeholder="เช่น 14.9341"
+          <input type="number" step="any" id="editManualPrice" placeholder="เช่น 14.9341"
             class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
           <p class="text-[11px] text-muted mt-1">รองรับทศนิยมสูงสุด 4 ตำแหน่งสำหรับ NAV กองทุนรวม</p>
         </div>
@@ -912,7 +912,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-emerald-500 mb-1">เป้าซื้อ (Buy Target)</label>
-            <input type="number" step="0.0001" id="editBuyTarget" required
+            <input type="number" step="any" id="editBuyTarget" required
               class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
             <div class="flex gap-1 mt-1">
               <button type="button" onclick="applyQuickTarget('edit','buy',-0.05)" class="text-[10px] px-1.5 py-0.5 rounded surface-subtle border text-emerald-600 cursor-pointer">-5%</button>
@@ -921,7 +921,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-rose-500 mb-1">เป้าขาย (Sell Target)</label>
-            <input type="number" step="0.0001" id="editSellTarget" required
+            <input type="number" step="any" id="editSellTarget" required
               class="pro-input w-full rounded-xl px-3 py-2.5 text-sm font-mono-num" />
             <div class="flex gap-1 mt-1">
               <button type="button" onclick="applyQuickTarget('edit','sell',0.10)" class="text-[10px] px-1.5 py-0.5 rounded surface-subtle border text-rose-500 cursor-pointer">+10%</button>
@@ -936,11 +936,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] text-muted mb-1">จำนวนหน่วย (Units)</label>
-              <input type="number" step="0.0001" id="editUnits" placeholder="0" class="pro-input w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num" />
+              <input type="number" step="any" id="editUnits" placeholder="0" class="pro-input w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num" />
             </div>
             <div>
               <label class="block text-[11px] text-muted mb-1">ต้นทุนเฉลี่ย (Avg Cost)</label>
-              <input type="number" step="0.0001" id="editAvgCost" placeholder="0" class="pro-input w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num" />
+              <input type="number" step="any" id="editAvgCost" placeholder="0" class="pro-input w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num" />
             </div>
           </div>
         </div>
@@ -1811,7 +1811,9 @@
       }
 
       try {
-        const res = await fetch(getApiUrl());
+        const apiBase = getApiUrl();
+        const sep = apiBase.includes('?') ? '&' : '?';
+        const res = await fetch(`${apiBase}${sep}_t=${Date.now()}`, { cache: 'no-store' });
         const json = await res.json();
         if (json.status === 'success') {
           allItems = json.data || [];
@@ -4705,6 +4707,12 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
